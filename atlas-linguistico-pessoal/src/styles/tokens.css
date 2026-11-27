@@ -1,0 +1,593 @@
+/*
+ * Marginalia — tokens e componentes da interface (Fase 18).
+ *
+ * Três vozes: serifa só para a língua estudada (.tl), sem serifa para a interface e o tutor,
+ * monoespaçada para as referências (.ref, .chip). O tutor fala em violeta, com o losango vazado
+ * (◇, conteúdo não verificado); o que você escreve aparece em azul ("sua tinta"). Um único
+ * destaque (verde-petróleo) para ações principais, links, foco e seleção. Sem sombras: a
+ * profundidade vem de papel / elevado / rebaixado e de filetes.
+ *
+ * O tema segue o sistema; `data-theme="light|dark"` em <html> fixa um dos dois (Configurações).
+ */
+
+:root {
+  color-scheme: light;
+  --paper: #F6F4EF;
+  --raised: #FCFBF8;
+  --sunk: #ECE8E0;
+  --ink: #1C1B19;
+  --ink2: #4F4B44;
+  --ink3: #6B665D;
+  --rule: #DCD6CB;
+  --rule2: #C4BDB0;
+  --ctl: #8A8377;
+  --accent: #0E5C63;
+  --accent-hover: #0A464C;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DFECEC;
+  --tutor: #6A4C93;
+  --tutor-soft: #F0EBF6;
+  --you: #2546A3;
+  --you-soft: #E9EEFA;
+  --ok: #2E6B3A;
+  --ok-soft: #E3EFE3;
+  --almost: #8A5A00;
+  --almost-soft: #FAEFD6;
+  --miss: #B3261E;
+  --miss-soft: #FBE8E5;
+  --focus: #0E5C63;
+  --scrim: rgb(28 27 25 / 0.45);
+
+  /* Tipografia: as famílias por escrita */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Noto Serif', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --font-arabic: 'Noto Naskh Arabic', 'Noto Serif', serif;
+  --font-jp: 'Noto Serif JP', 'Noto Serif', serif;
+  --font-deva: 'Noto Serif Devanagari', 'Noto Serif', serif;
+  --font-sc: 'Noto Serif SC', 'Noto Serif', serif;
+  --font-kr: 'Noto Serif KR', 'Noto Serif', serif;
+
+  /* Geometria: 2 marcas, 4 chips, 6 controles, 10 cartões */
+  --radius-mark: 2px;
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  /* Os nomes do kit Marginalia (atlas-kit, do Claude Design), para o que vier dele */
+  --font-ui: var(--font-sans);
+  --font-tl: var(--font-serif);
+  --font-ref: var(--font-mono);
+  --r-mark: var(--radius-mark);
+  --r-chip: var(--radius-chip);
+  --r-ctl: var(--radius-control);
+  --r-card: var(--radius-card);
+
+  /* Nomes da paleta anterior, para as classes que ainda os usam */
+  --bg-paper: var(--paper);
+  --bg-surface: var(--raised);
+  --text-ink: var(--ink);
+  --text-muted: var(--ink3);
+  --border-hairline: var(--rule);
+  --font-editorial: var(--font-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #161513;
+    --raised: #1E1D1A;
+    --sunk: #262420;
+    --ink: #ECE7DD;
+    --ink2: #C2BBAE;
+    --ink3: #A39C90;
+    --rule: #34312C;
+    --rule2: #4A463F;
+    --ctl: #7A746A;
+    --accent: #6FC2C2;
+    --accent-hover: #8FD3D3;
+    --accent-ink: #0B1F21;
+    --accent-soft: #1C3133;
+    --tutor: #C6B2E8;
+    --tutor-soft: #29233A;
+    --you: #A3BBFF;
+    --you-soft: #1E2539;
+    --ok: #8CCB97;
+    --ok-soft: #1C2B1F;
+    --almost: #E6B866;
+    --almost-soft: #3A2E17;
+    --miss: #F2968C;
+    --miss-soft: #3C2321;
+    --focus: #6FC2C2;
+    --scrim: rgb(0 0 0 / 0.6);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #161513;
+  --raised: #1E1D1A;
+  --sunk: #262420;
+  --ink: #ECE7DD;
+  --ink2: #C2BBAE;
+  --ink3: #A39C90;
+  --rule: #34312C;
+  --rule2: #4A463F;
+  --ctl: #7A746A;
+  --accent: #6FC2C2;
+  --accent-hover: #8FD3D3;
+  --accent-ink: #0B1F21;
+  --accent-soft: #1C3133;
+  --tutor: #C6B2E8;
+  --tutor-soft: #29233A;
+  --you: #A3BBFF;
+  --you-soft: #1E2539;
+  --ok: #8CCB97;
+  --ok-soft: #1C2B1F;
+  --almost: #E6B866;
+  --almost-soft: #3A2E17;
+  --miss: #F2968C;
+  --miss-soft: #3C2321;
+  --focus: #6FC2C2;
+  --scrim: rgb(0 0 0 / 0.6);
+}
+
+/* ------------------------------------------------------------------ base */
+
+html {
+  background-color: var(--paper);
+}
+
+body {
+  padding-bottom: var(--player-h, 0px); /* espaço do player de áudio */
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Títulos da interface (o nome antigo ficou para as telas que o usam) */
+.font-editorial {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.h1 { font: 600 32px/40px var(--font-sans); letter-spacing: -0.018em; }
+.h1.xl { font-size: 40px; line-height: 48px; letter-spacing: -0.02em; }
+.h2 { font: 600 22px/30px var(--font-sans); letter-spacing: -0.01em; }
+.h3 { font: 600 16px/24px var(--font-sans); }
+@media (max-width: 640px) {
+  .h1, .h1.xl { font-size: 26px; line-height: 32px; }
+  .h2 { font-size: 20px; line-height: 28px; }
+}
+.eyebrow {
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.small { font-size: 14px; line-height: 20px; }
+.muted { color: var(--ink3); }
+.ink2 { color: var(--ink2); }
+.prose-w { max-width: 68ch; }
+
+/* ------------------------------------------------------------------ as três vozes */
+
+/*
+ * A língua estudada: serifa; a família segue a etiqueta `lang` (BCP 47, de langTag em ui.js),
+ * herdada ou no próprio elemento. As famílias CJK e devanágari entram sob demanda.
+ */
+.tl { font-family: var(--font-serif); font-weight: 400; color: var(--ink); }
+.tl:lang(ar), .tl:lang(fa), .tl:lang(ur), .rtl-text { font-family: var(--font-arabic); }
+.tl:lang(ja), .jp-text { font-family: var(--font-jp); }
+.tl:lang(zh) { font-family: var(--font-sc); }
+.tl:lang(ko) { font-family: var(--font-kr); }
+.tl:lang(hi), .tl:lang(mr), .tl:lang(ne) { font-family: var(--font-deva); }
+.tl-md { font-size: 22px; line-height: 1.6; }
+.tl-lg, .tl.lg { font-size: 30px; line-height: 1.35; }
+.tl-sm, .tl.sm { font-size: 18px; line-height: 1.5; }
+/* a escrita árabe pede um corpo maior que a latina para a mesma leitura */
+.tl-md:lang(ar), .tl-md:lang(fa), .tl-md:lang(ur) { font-size: 27px; line-height: 1.95; }
+.tl-lg:lang(ar), .tl.lg:lang(ar), .tl-lg:lang(fa), .tl-lg:lang(ur) { font-size: 36px; line-height: 1.7; }
+.tl-sm:lang(ar), .tl.sm:lang(ar), .tl-sm:lang(fa), .tl-sm:lang(ur) { font-size: 22px; line-height: 1.8; }
+.tl-md:lang(ja), .tl-md:lang(zh), .tl-md:lang(ko) { line-height: 1.8; }
+.tl-md:lang(hi), .tl-md:lang(mr), .tl-md:lang(ne) { font-size: 23px; line-height: 1.8; }
+@media (max-width: 640px) {
+  .tl-md { font-size: 20px; }
+  .tl-md:lang(ar), .tl-md:lang(fa), .tl-md:lang(ur) { font-size: 24px; }
+}
+
+.rtl-text {
+  direction: rtl;
+  unicode-bidi: isolate;
+  line-height: 1.95;
+}
+.jp-text { line-height: 1.9; }
+
+.tr { font-family: var(--font-serif); font-style: italic; color: var(--ink2); }
+.gl { color: var(--ink2); }
+.gl.tut, .trn.tut { color: var(--tutor); }
+.trn { color: var(--ink2); }
+.abbr { font-size: 0.8em; letter-spacing: 0.05em; text-transform: uppercase; }
+.ref { font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--ink3); }
+.you { color: var(--you); }
+
+/* Glosa no estilo de Leipzig: rótulos gramaticais em versalete */
+.gloss-tag {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+
+/* Marcadores: quadrado cheio = da fonte, verificado; losango vazado = proposta do tutor */
+.mk { display: inline-block; width: 7px; height: 7px; flex: none; vertical-align: 1px; margin-right: 6px; }
+.mk.v { background: currentColor; border-radius: 1px; }
+.mk.t { border: 1.5px solid var(--tutor); transform: rotate(45deg); margin-left: 1px; }
+
+/* Vozes no retorno: o tutor e você */
+.tutor { background: var(--tutor-soft); border-radius: var(--radius-card); padding: 16px 18px; }
+.tutor-h {
+  display: flex; align-items: center; gap: 6px;
+  font: 500 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--tutor);
+}
+.youq { background: var(--you-soft); border-radius: var(--radius-card); padding: 16px 18px; color: var(--you); }
+.you-h { font: 500 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--you); }
+
+/* ------------------------------------------------------------------ controles */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 6px 18px;
+  border-radius: var(--radius-control); border: 1px solid var(--rule2);
+  color: var(--ink); font: 500 15px/1.25 var(--font-sans);
+  cursor: pointer; text-decoration: none; text-align: center;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.btn, .btn[type] { background-color: var(--raised); }
+.btn:hover { border-color: var(--ctl); }
+.btn.primary, .btn.primary[type] { background-color: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { background-color: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.quiet, .btn.quiet[type] { background-color: transparent; border-color: transparent; color: var(--accent); padding-left: 10px; padding-right: 10px; }
+.btn.quiet:hover { background-color: var(--accent-soft); }
+.btn.sm { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+.btn.xs { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.btn.danger { color: var(--miss); }
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.btn.lg { min-height: 48px; padding: 8px 24px; font-size: 16px; }
+
+/* Link de texto em destaque (ação secundária no meio de uma linha) */
+.link { color: var(--accent); cursor: pointer; text-underline-offset: 3px; }
+.link:hover { text-decoration: underline; }
+
+/* Controle segmentado: o item escolhido em tinta sobre papel */
+.seg {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
+  border: 1px solid var(--rule2); border-radius: 8px; background: var(--raised);
+}
+.seg > button, .seg > label > span {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-control);
+  background: transparent; color: var(--ink2); font: 500 14px/1.2 var(--font-sans); cursor: pointer;
+}
+.seg > button:hover, .seg > label > span:hover { color: var(--ink); }
+.seg > button[aria-pressed='true'], .seg > button.on,
+.seg > label > input:checked + span { background: var(--ink); color: var(--paper); }
+.seg > label > input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.seg.sm > button, .seg.sm > label > span { min-height: 30px; padding: 0 10px; font-size: 13px; }
+
+/* Botão de áudio: 32 px, área de toque de 44 */
+.play {
+  position: relative; width: 32px; height: 32px; flex: none; border-radius: 50%;
+  border: 1px solid var(--rule2); color: var(--ink);
+  display: inline-grid; place-items: center; cursor: pointer; padding: 0;
+}
+.play, .play[type] { background-color: var(--raised); }
+.play::after { content: ''; position: absolute; inset: -6px; }
+.play:hover { border-color: var(--ctl); }
+.play.on, .play.on[type] { background-color: var(--ink); border-color: var(--ink); color: var(--paper); }
+.play.lg { width: 44px; height: 44px; }
+.play:disabled { opacity: 0.45; cursor: default; }
+.play svg { width: 12px; height: 12px; }
+.play.lg svg { width: 16px; height: 16px; }
+
+.field {
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--ctl); border-radius: var(--radius-control);
+  background: var(--raised); color: var(--you); font: 16px/1.5 var(--font-sans);
+}
+textarea.field { min-height: 112px; resize: vertical; }
+select.field, .field.plain { color: var(--ink); }
+.field::placeholder { color: var(--ink3); }
+.field:disabled, .field[readonly] { background: var(--sunk); }
+.field.sm { min-height: 36px; padding: 6px 10px; font-size: 14px; }
+.lbl { display: block; font: 500 14px/20px var(--font-sans); color: var(--ink2); margin-bottom: 6px; }
+
+input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
+
+/* Chip de fonte: mono, abre a página ou o item citado */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 26px; max-width: 100%;
+  padding: 2px 8px; border: 1px solid var(--rule); border-radius: var(--radius-chip);
+  font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--ink2);
+  text-decoration: none; text-align: left; cursor: pointer;
+}
+.chip, .chip[type] { background-color: var(--raised); }
+.chip:hover { border-color: var(--rule2); color: var(--ink); }
+.chip .lic { color: var(--ink3); white-space: nowrap; flex: none; }
+.chip svg { width: 12px; height: 12px; flex: none; }
+.chip > .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 999px;
+  font: 500 12px/16px var(--font-sans); background: var(--sunk); color: var(--ink2); white-space: nowrap;
+}
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.almost { background: var(--almost-soft); color: var(--almost); }
+.tag.miss { background: var(--miss-soft); color: var(--miss); }
+.tag.tut { background: var(--tutor-soft); color: var(--tutor); }
+
+.card { background: var(--raised); border: 1px solid var(--rule); border-radius: var(--radius-card); }
+.panel { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
+.note { border: 1px dashed var(--ctl); border-radius: var(--radius-card); }
+.hr { height: 1px; background: var(--rule); border: 0; margin: 0; }
+.rule-t { border-top: 1px solid var(--rule); }
+.rule-b { border-bottom: 1px solid var(--rule); }
+
+/* Avisos: erro, atenção, ok */
+.alert { border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 20px; border: 1px solid; }
+.alert.miss { border-color: var(--miss); background: var(--miss-soft); color: var(--ink); }
+.alert.miss .alert-h, .alert.miss strong { color: var(--miss); }
+.alert.almost { border-color: var(--almost); background: var(--almost-soft); color: var(--ink); }
+.alert.almost .alert-h { color: var(--almost); }
+.alert.ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+
+/* Barra de progresso fina */
+.bar { height: 3px; background: var(--sunk); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--ink2); }
+
+/* ------------------------------------------------------------------ estado das evidências */
+
+/* Sem cor, sem nível: o preenchimento do círculo diz o estado */
+.ev { display: inline-flex; align-items: center; gap: 7px; font: 500 13px/18px var(--font-sans); color: var(--ink2); white-space: nowrap; }
+.ev > i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
+.ev.e0 > i { border-style: dashed; opacity: 0.8; }
+.ev.e2 > i { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.ev.e3 > i { background: currentColor; }
+.ev.e4 > i { background: currentColor; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px currentColor; margin: 0 2px; }
+
+/* ------------------------------------------------------------------ marcas nas palavras */
+
+.w-al { background: var(--almost-soft); box-shadow: inset 0 -2px 0 var(--almost); border-radius: 2px; padding: 0 2px; }
+.w-al b { font-weight: inherit; color: var(--almost); text-decoration: underline 2px; text-underline-offset: 4px; }
+.w-mi { color: var(--miss); border: 1.5px dashed var(--miss); border-radius: 3px; padding: 0 4px; }
+.w-ex { color: var(--miss); text-decoration: line-through 1.5px; }
+.w-ok { color: inherit; }
+.w-sim { text-decoration: underline dotted 2.5px var(--almost); text-underline-offset: 6px; }
+.w-unr { text-decoration: underline wavy 1.5px var(--miss); text-underline-offset: 6px; }
+.w-skip { color: var(--ink3); }
+.w-sel { background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 2px; }
+.w-tap { text-decoration: underline dotted 1px var(--rule2); text-underline-offset: 6px; }
+.w-tap:hover { text-decoration-color: var(--accent); }
+
+mark {
+  background-color: var(--almost-soft);
+  box-shadow: inset 0 -2px 0 var(--almost);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+/* Ícones dentro de botões */
+.btn svg:not([width]) { width: 12px; height: 12px; flex: none; }
+
+/* ------------------------------------------------------------------ leitura */
+
+/* Uma linha do texto: o número (abre a tradução), o ▶ e a linha; a linha ativa fica rebaixada */
+.ln { display: grid; grid-template-columns: 36px 36px minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 3px 4px 3px 0; border-radius: 8px; }
+.ln.on { background: var(--sunk); }
+.ln-no {
+  font: 400 12px/35px var(--font-mono); color: var(--ink3); text-align: right; padding-right: 6px;
+  border-radius: 4px; cursor: pointer; background: transparent;
+}
+.ln-no:hover { color: var(--ink); }
+.ln-no.on { color: var(--ink); font-weight: 500; background: var(--sunk); }
+.ln .play { margin-top: 2px; }
+.ln-pad { padding-left: 80px; }
+.spk { font: 500 11px/16px var(--font-sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink3); vertical-align: 0.3em; }
+/* as palavras do texto são botões (a glosa vai para a margem) */
+.wb { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 2px; }
+.wb:hover { background: var(--accent-soft); }
+@media (max-width: 640px) {
+  .ln { grid-template-columns: 26px 36px minmax(0, 1fr) auto; gap: 6px; }
+  .ln-pad { padding-left: 0; }
+}
+
+/* ------------------------------------------------------------------ cabeçalho */
+
+.nav {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border-radius: var(--radius-control);
+  color: var(--ink2); text-decoration: none; font: 500 15px/20px var(--font-sans); white-space: nowrap;
+}
+.nav:hover { color: var(--ink); }
+.nav[aria-current='page'] { color: var(--ink); background: var(--sunk); }
+@media (max-width: 640px) {
+  .nav { padding: 6px 9px; font-size: 14px; }
+}
+
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; }
+
+/* Folha que sobe de baixo no celular (a margem vira uma folha) */
+@media (max-width: 767px) {
+  .sheet-sm {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 70vh; overflow-y: auto;
+    background: var(--raised); border-top: 1px solid var(--rule2); border-radius: 16px 16px 0 0;
+    padding: 10px 18px 22px;
+  }
+  .sheet-sm::before {
+    content: ''; display: block; width: 40px; height: 4px; border-radius: 2px; background: var(--rule2); margin: 0 auto 10px;
+  }
+}
+
+/* ------------------------------------------------------------------ tabela da memória */
+
+.mt { display: grid; grid-template-columns: minmax(0, 1fr); }
+.mt-head { display: none; }
+.mt-item { padding: 14px 0 6px; border-top: 1px solid var(--rule); }
+.mt-cell { padding: 4px 0; }
+.mt-cell:last-of-type { padding-bottom: 12px; }
+.mt-grp { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 28px 0 8px; }
+.mt-detail { grid-column: 1 / -1; padding: 0 0 18px; }
+.mt .bg-sunk { background: var(--sunk); }
+.mt-item.bg-sunk { padding-left: 12px; }
+.mt-cell.bg-sunk { padding-left: 12px; }
+.mt-detail.bg-sunk { padding: 0 12px 16px; }
+@media (min-width: 768px) {
+  .mt { grid-template-columns: minmax(240px, 1.6fr) repeat(4, minmax(120px, 1fr)); }
+  .mt-head { display: block; padding: 0 16px 10px 0; }
+  .mt-item, .mt-cell { padding: 14px 16px 14px 0; border-top: 1px solid var(--rule); }
+  .mt-cell:last-of-type { padding-bottom: 14px; }
+  .mt-cell.bg-sunk { padding-left: 0; }
+  .mt-detail.bg-sunk { padding: 0 16px 18px 12px; }
+}
+
+details > summary { cursor: pointer; }
+details.plain > summary { list-style: none; }
+details.plain > summary::-webkit-details-marker { display: none; }
+
+/* Percurso: a linha da rota com os pontos (feito, aqui, adiante; tracejada até o passo estar pronto) */
+.st { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 16px; position: relative; }
+.st-dot {
+  width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink2); background: var(--paper);
+  margin: 5px 0 0 7px; position: relative; z-index: 1;
+}
+.st-dot.done { background: var(--ink2); }
+.st-dot.here { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.route { position: absolute; left: 13px; top: 12px; bottom: -12px; width: 1.5px; background: var(--rule2); }
+.route.dash { background: repeating-linear-gradient(var(--rule2) 0 4px, transparent 4px 8px); }
+.st:last-child > .route { display: none; }
+
+/* Encerramento: seções com o rótulo à esquerda; cada item do tutor com "Corrigir o tutor" */
+.cl { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; padding: 28px 0; border-top: 1px solid var(--rule); }
+.it { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; padding: 12px 0; }
+.it + .it { border-top: 1px dashed var(--rule); }
+.cl > ul > .it:first-child { padding-top: 0; }
+.fix {
+  display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 4px 6px; border-radius: var(--radius-chip);
+  font: 500 13px/20px var(--font-sans); color: var(--ink3); white-space: nowrap; cursor: pointer; background: transparent;
+}
+.fix:hover { color: var(--accent); }
+.fix svg { width: 14px; height: 14px; }
+@media (max-width: 767px) {
+  .cl { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 22px 0; }
+  .it { flex-direction: column; gap: 6px; }
+}
+
+/* ------------------------------------------------------------------ mapa de conhecimento (Fase 21) */
+
+/* O marcador do nó: círculo (tema), quadrado (lição, ponto), pílula (competência); o preenchimento
+   é o estado das evidências, como no selo (.ev) */
+.nm {
+  --nm-bg: var(--raised);
+  display: inline-block; width: 13px; height: 13px; flex: none; border-radius: 50%;
+  border: 1.5px solid var(--ink2); background: var(--nm-bg);
+}
+.nm.sq { border-radius: 2px; }
+.nm.pl { width: 22px; border-radius: 7px; }
+.nm.sm { width: 11px; height: 11px; }
+.nm.pl.sm { width: 18px; }
+.nm.f0 { border-style: dashed; border-color: var(--ink3); }
+.nm.f2 { background: linear-gradient(90deg, var(--ink2) 50%, var(--nm-bg) 50%); }
+.nm.f3 { background: var(--ink2); }
+.nm.f4 { background: var(--ink2); box-shadow: 0 0 0 2px var(--nm-bg), 0 0 0 3.5px var(--ink2); margin: 0 2px; }
+
+.mapw {
+  position: relative; height: min(680px, 72vh); min-height: 420px; overflow: hidden;
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--raised);
+  touch-action: none; cursor: grab; user-select: none;
+}
+.mapw.dragging { cursor: grabbing; }
+.map-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.45;
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 120px 120px;
+}
+.map-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.map-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.map-edges path { fill: none; stroke: var(--ctl); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.map-edges path.near { stroke-dasharray: 3 4; }
+.map-edges path.cross { opacity: 0.55; }
+.map-edges path.on { stroke: var(--accent); stroke-width: 2; opacity: 1; }
+
+.nd {
+  position: absolute; transform: translate(0, -50%); display: flex; align-items: center; gap: 8px;
+  padding: 4px 6px 4px 0; border: 0; border-radius: var(--radius-control); background: none; cursor: pointer;
+  color: var(--ink); font: 500 13px/18px var(--font-sans); white-space: nowrap;
+}
+.nd .lb { max-width: 172px; overflow: hidden; text-overflow: ellipsis; }
+.nd:hover .lb { color: var(--accent); }
+.nd.far { color: var(--ink3); font-weight: 400; }
+.nd.sel { z-index: 2; background: var(--raised); outline: 1.5px solid var(--accent); padding: 5px 10px 5px 6px; transform: translate(-6px, -50%); }
+.nd.sel .lb { max-width: none; }
+.nd:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.nd.dim { opacity: 0.3; }
+.nd.hit .lb { background: var(--almost-soft); box-shadow: inset 0 -2px 0 var(--almost); border-radius: 2px; }
+.rg {
+  position: absolute; pointer-events: none; white-space: nowrap;
+  font: 500 12px/16px var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3);
+}
+/* de longe, só os marcadores (e o nó escolhido ou achado); os nomes dos grupos crescem para serem lidos */
+.far-out .nd .lb { display: none; }
+.far-out .nd.sel .lb, .far-out .nd.hit .lb { display: inline; }
+.far-out .rg { font-size: calc(12px / max(var(--k, 1), 0.3)); line-height: 1.3; }
+
+.mtools { position: absolute; left: 16px; bottom: 16px; display: flex; flex-direction: column; border: 1px solid var(--rule2); border-radius: 8px; overflow: hidden; }
+.mtool { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: var(--raised); color: var(--ink); cursor: pointer; }
+.mtool + .mtool { border-top: 1px solid var(--rule); }
+.mtool:hover { background: var(--sunk); }
+.mtool svg { width: 14px; height: 14px; }
+.minimap {
+  position: absolute; right: 16px; bottom: 16px; width: 150px; height: 100px; cursor: pointer;
+  border: 1px solid var(--rule2); border-radius: 6px; background: var(--paper);
+}
+.minimap circle { fill: var(--ink3); }
+.minimap circle.far { opacity: 0.45; }
+.minimap .mm-view { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+@media (max-width: 640px) {
+  .minimap { display: none; }
+}
+
+/* A lista do mapa (a vista padrão no celular) */
+.ml-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; }
+.ml-row .nm { --nm-bg: var(--paper); }
+.bg-sunk > .ml-row .nm { --nm-bg: var(--sunk); }
+.ml-row:hover > span.flex-1 { color: var(--accent); }

@@ -1,0 +1,20 @@
+name: Study feedback
+description: How you study, and where Atlas helped or got in the way.
+labels: [feedback]
+body:
+  - type: input
+    id: languages
+    attributes:
+      label: Languages
+      description: The languages you study, and the language you use the interface in.
+  - type: textarea
+    id: session
+    attributes:
+      label: A session
+      description: What you set out to do, what Atlas proposed, and how it went.
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would have helped

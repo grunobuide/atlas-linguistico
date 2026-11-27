@@ -1,0 +1,94 @@
+# Roadmap
+
+O Atlas Linguístico funciona como MVP pessoal: temas de exploração conferidos nos livros, percursos por lições, escuta, fala, ditado, memória por evidências e balanço das sessões e pontos das lições (Fases 0 a 14). A próxima etapa é **mostrar o produto para outras pessoas e divulgá-lo**. Este documento registra as decisões e as fases aprovadas para isso.
+
+## Decisões
+
+| Assunto | Decisão |
+| --- | --- |
+| Língua da interface | Inglês por padrão, com português e espanhol. A língua em que o tutor explica e traduz (língua de apoio) segue a da interface, e pode ser trocada à parte. |
+| Conteúdo | A biblioteca pessoal de cada um é só para uso pessoal: o conteúdo dela nunca entra no produto público, em demos, vídeos ou capturas de tela. O produto público traz o **Language-DB-V1**, uma coleção montada só com fontes abertas, com licença e atribuição por item. Cada pessoa pode conectar a própria biblioteca, que fica só na máquina dela, como hoje. |
+| Busca | Busca vetorial local (embeddings) para achar o conteúdo pelo significado. A conferência continua exata, sobre o texto: o modelo propõe, o código confere, e cada exemplo continua com a fonte e o lugar de onde veio. |
+| Distribuição | Primeiro local e de código aberto: tudo roda no computador da pessoa. Um demo hospedado pode vir depois, só com o Language-DB-V1. |
+| Design | Nova interface explorada no Claude Design, a partir do prompt em [docs/design/claude-design-prompt.md](docs/design/claude-design-prompt.md). |
+| Árvore de habilidades | Entra mais adiante, como um mapa de conhecimento: fenômenos e habilidades ligados por pré-requisitos, com o estado de cada um vindo das evidências da memória. Sem bloqueios, pontos ou níveis: todo nó fica aberto, e o estudante começa por onde quiser. O design dela já entra na proposta da Fase 18. |
+
+Os princípios do briefing ([docs/design/briefing-inicial.md](docs/design/briefing-inicial.md)) continuam valendo: curiosidade em vez de gamificação, sessões curtas, nenhuma nota global sem evidência, o histórico acessível sem virar painel.
+
+## Fases
+
+| Fase | Nome | Em resumo |
+| --- | --- | --- |
+| 14 | Pontos da lição | concluída |
+| 15 | Interface em três línguas | concluída |
+| 16 | Language-DB-V1 | concluída |
+| 17 | Busca semântica | concluída |
+| 18 | Nova interface | concluída |
+| 19 | Instalação e primeiro uso | concluída |
+| 20 | Lançamento | em andamento: repositório revisado, histórico novo, licença AGPL, README e página em inglês; faltam o vídeo e a divulgação |
+| 21 | Mapa de conhecimento | concluída |
+
+A Fase 17 é independente da 15 e da 16 e pode ser antecipada como experimento, logo depois da 14: medir a busca vetorial nas páginas da biblioteca pessoal (uso pessoal) antes de montar o Language-DB-V1 sobre ela.
+
+### 14. Pontos da lição (concluída)
+
+O modelo lista as seções de gramática, de uso e de pronúncia de uma lição; o código confere o título e os exemplos nas páginas; um ponto de gramática vira um tema de exploração. Descrita no item 19 do [guia](docs/guia.md).
+
+### 15. Interface em três línguas (concluída)
+
+Inglês por padrão, português e espanhol, nas telas e nas mensagens do servidor; o tutor explica e traduz na língua de apoio, e o que ele já fez é traduzido pela fila ao trocar de língua, guardado ao lado do original. Descrita no item 21 do [guia](docs/guia.md).
+
+### 16. Language-DB-V1 (concluída)
+
+Uma coleção pública, separada da biblioteca pessoal, montada só com fontes abertas: artigos de gramática da Wikipédia em revisões fixas (as explicações), as frases do Tatoeba e as do Universal Dependencies (o uso, em frases inteiras com tradução). Download conferido por somas fixadas, montagem em segundos, cada exemplo citando o item, o autor e a licença. Descrita no item 22 do [guia](docs/guia.md).
+
+As candidatas para as línguas piloto (árabe e norueguês), com a licença conferida:
+
+| Fonte | O que traz | Licença | Situação |
+| --- | --- | --- | --- |
+| Wikipédia (inglês) | artigos de gramática, em revisões fixas | CC BY-SA 4.0 | dentro: 12 artigos; fora: os de várias línguas misturadas (o V2 word order) |
+| Tatoeba | frases com tradução | CC BY 2.0 FR | dentro: o bokmål e o árabe, com inglês, português e espanhol |
+| Universal Dependencies | frases analisadas | varia por treebank | dentro: o bokmål NDT (CC BY-SA 4.0) e o árabe PUD (CC BY-SA 3.0); fora: o PADT (CC BY-NC-SA, não comercial) |
+| Wiktionary | tabelas de flexão (plurais, conjugações) | CC BY-SA | a seguir |
+| Mozilla Common Voice | frases gravadas | CC0 | a seguir: o download exige aceitar termos com uma conta |
+| Språkbanken (Biblioteca Nacional da Noruega) | recursos do norueguês | abertas, por recurso | a seguir |
+| Gramáticas em domínio público | explicações e paradigmas (por exemplo, a gramática árabe de Wright) | domínio público | a seguir |
+
+- Modelo de dados: uma fonte genérica (coleção, item, licença, atribuição, endereço) ao lado dos livros. A citação passa a ser, por exemplo, "Language-DB-V1 · Tatoeba nº 12345 · autor · CC BY 2.0 FR". Feito: os materiais da coleção (`origin = 'ldb'`), os itens com o trecho de cada um na página e o exemplo ligado ao item em que foi achado.
+- Ingestão reproduzível: scripts que baixam versões fixas de cada fonte, com somas de verificação. O Language-DB-V1 não contém nada da biblioteca pessoal. Feito: `atlas ldb fetch | build | status`, com `server/atlas/ldb/lock.json`.
+- Temas montados a partir do Language-DB-V1, com a mesma conferência dos livros. Feito: as explicações nos artigos e, depois, uma rodada de uso nas frases.
+- Questão em aberto: percursos progressivos sem livro de curso (textos graduados a partir de fontes abertas).
+
+### 17. Busca semântica (concluída)
+
+- Embeddings multilíngues locais (por exemplo, bge-m3 ou multilingual-e5), com o índice no próprio SQLite (sqlite-vec) ou em LanceDB, sobre as páginas dos livros e os itens do Language-DB-V1.
+- Usos: montar temas ("plural fracto" acha "broken plural" sem depender do modelo), Perguntar aos livros, ligar pontos de lição a temas, entender o tema escrito na Home.
+- Medição antes de trocar: comparar com a busca atual (FTS) nos temas existentes, em páginas achadas, exemplos conferidos e tempo. A busca vetorial só entra onde melhorar.
+- A conferência continua exata: achar pelo significado, conferir pelo texto.
+- Primeira medição feita (bge-m3 no Ollama, norueguês e árabe): [docs/experiments/busca-semantica.md](docs/experiments/busca-semantica.md). No árabe, a pergunta em português acha o capítulo certo em 95% dos casos sem o modelo, contra 10% da busca exata; com o termo em inglês, a híbrida é a melhor nas duas línguas.
+- Integrada na montagem dos temas e em Perguntar aos livros, com o índice de cada língua feito sob demanda pela fila (item 20 do [guia](docs/guia.md)).
+- Também na Home e nos pontos de lição: dois textos tratam do mesmo assunto quando a busca de um cai nas páginas do outro (os exemplos de um tema, a seção de um ponto). A semelhança entre as frases sozinha não separa fenômenos vizinhos; a medição está no mesmo relatório.
+- O Language-DB-V1 entra no índice pelos artigos (as explicações); as frases ficam de fora, porque são achadas pela forma exata.
+
+### 18. Nova interface (concluída)
+
+A direção Marginalia do Claude Design (a sala de leitura, refinada, com a legenda de um levantamento linguístico): tokens de cor e de tipo (serifa só para a língua estudada, com a árabe à parte), os componentes (botões, controle segmentado, chips de fonte, estados de evidência, marcas nas palavras, vozes do tutor e do estudante) e todas as telas, em claro e escuro, no celular e no computador, com os textos nas três línguas. Descrita no item 23 do [guia](docs/guia.md). O mapa de conhecimento (Fase 21) já está desenhado e entra como mais um item da navegação.
+
+### 19. Instalação e primeiro uso (concluída)
+
+Um comando, `uv run --directory server atlas start`: o uv instala o Python e as dependências, e o servidor entrega a API e as telas no mesmo endereço (sem Node.js, sem etapa de build) e abre o navegador. Escolhemos o uv em vez do Docker Compose: roda igual no Windows, no macOS e no Linux, enxerga o Ollama e a placa de vídeo da máquina sem configuração e guarda os dados em `data/`, à vista. As bibliotecas da NVIDIA viraram opcionais (`--extra gpu`): sem elas, a fala roda na CPU. O servidor só atende pedidos endereçados a `localhost`.
+
+O assistente da primeira vez tem cinco passos: a língua da interface, as línguas para estudar, o tutor (o Ollama, que ele procura e testa, ou uma chave, gravada em `server/.env`), a pasta dos livros (opcional, catalogada e extraída em segundo plano) e o Language-DB-V1, baixado e montado na primeira vez. Descrito no [guia](docs/guia.md), em "Instalar e abrir".
+
+### 20. Lançamento (em andamento)
+
+- Revisar o repositório antes de abri-lo: nada da biblioteca pessoal no histórico, nos testes, nos READMEs ou nas capturas. Feito nos arquivos: as regras do catálogo, que descreviam as pastas da biblioteca pessoal, saíram do repositório para `data/rules.toml` (de cada máquina, fora do git; `ATLAS_RULES_FILE`), com o modelo em `server/atlas/catalog/rules.example.toml`; os testes usam coleções e livros inventados (`server/tests/rules.toml`); o guia em português (`docs/guia.md`) e os comentários não citam livros nem pastas. O histórico também: a versão pública começa num histórico novo, com um único commit a partir da árvore revisada, e com o endereço `noreply` do GitHub como e-mail do autor.
+- Escolher a licença do código. Feito: AGPL-3.0 ou posterior, a mesma do PyMuPDF (`LICENSE`, `pyproject.toml` e `package.json`).
+- README e documentação em inglês; uma página de apresentação. Feito: `README.md`, `CONTRIBUTING.md` e `docs/index.html` (para o GitHub Pages, a partir de `docs/`), com capturas em `docs/img` feitas num banco só com o Language-DB-V1.
+- Um vídeo de 2 a 3 minutos com uma sessão real, só com conteúdo do Language-DB-V1. O roteiro está em `docs/launch/video.md`.
+- Um canal para receber retorno: os modelos de issue em `.github/ISSUE_TEMPLATE` (erro e relato de estudo) e as Discussions do GitHub. Onde mostrar: comunidades de poliglotas e linguistas, r/languagelearning, Show HN; rascunhos em `docs/launch/posts.md`.
+- Visto na preparação: um tema montado pelo modelo local de 9B só com o Language-DB-V1 ("Plural fracto") trouxe plurais regulares femininos rotulados como fractos, e a conferência dos vizinhos não os pôs de lado. A tradução para a língua de apoio agora percebe quando o modelo devolve os textos sem traduzir: pede de novo uma vez e, se vier igual, deixa o tema para a próxima vez.
+
+### 21. Mapa de conhecimento (concluída)
+
+A tela **Mapa** (`#/mapa`), desenhada a partir da proposta da Fase 18. Os nós são os temas de exploração, as lições dos livros de curso seguidos e os pontos delas, e as competências do perfil. As ligações são só as que o código já conhece: os passos dos percursos de tema (base → tema → extensão), a ordem das lições e os pontos de cada lição. O estado de cada nó vem da memória, com as sessões que o sustentam; o que ainda não foi visto (um passo ou uma lição ainda não montados, um ponto de uma lição não lida, uma competência sem respostas) aparece como "perto". A competência segue a regra dos temas sobre as respostas de todos os temas da língua. Sem bloqueios, pontos, níveis ou sequências: todo nó abre. Para centenas de nós: foco numa língua ou num percurso, busca, aproximação (de longe, só os marcadores), minimapa, teclado e, no celular, a lista. Descrito no [guia](docs/guia.md), item 24.

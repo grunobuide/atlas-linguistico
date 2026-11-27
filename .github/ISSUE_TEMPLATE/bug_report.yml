@@ -1,0 +1,38 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not attach pages, scans or recordings from your own books. Describe the problem, or reproduce it with the open collection (Language-DB-V1).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+  - type: input
+    id: tutor
+    attributes:
+      label: Tutor
+      description: Which provider and model (Ollama and which model, Anthropic, Gemini, OpenAI-compatible, none).
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system, browser, and the output of `git rev-parse --short HEAD`.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server output
+      description: Any error printed in the terminal where `atlas start` runs.
+      render: text

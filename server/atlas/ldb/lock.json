@@ -1,0 +1,154 @@
+{
+ "files": {
+  "tatoeba/ara-eng_links.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/ara/ara-eng_links.tsv.bz2",
+   "sha256": "c7910387099860f8232dede4411b5c16c5edd3a8b5057f822944dee00e597737",
+   "size": 299775
+  },
+  "tatoeba/ara-por_links.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/ara/ara-por_links.tsv.bz2",
+   "sha256": "43585d3b54746cfe99984e14935d2988d639f96c456eadd86fb7f1ff7469223b",
+   "size": 2488
+  },
+  "tatoeba/ara-spa_links.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/ara/ara-spa_links.tsv.bz2",
+   "sha256": "a2bfe320345c1ccc97da759232a99c4cd3d6bc1b2da671d3beb7e14108c27bd0",
+   "size": 21548
+  },
+  "tatoeba/ara_sentences_detailed.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/ara/ara_sentences_detailed.tsv.bz2",
+   "sha256": "b3bc2a9dbcc4d0955a38902ece6537e8864d1c12bfca9156b4d8c3ab157d4ded",
+   "size": 1216596
+  },
+  "tatoeba/eng_sentences.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2",
+   "sha256": "0c4d3b18152bd6507bbf77ab690532b25de1e60da950f68705b3c88935c01fb4",
+   "size": 24954390
+  },
+  "tatoeba/nob-eng_links.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/nob/nob-eng_links.tsv.bz2",
+   "sha256": "a3e53a9cafd7395472832f40df5d790cda156ed80f2d2e741aed504f92a1b0b9",
+   "size": 91363
+  },
+  "tatoeba/nob-por_links.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/nob/nob-por_links.tsv.bz2",
+   "sha256": "d62fc1cad05fe351ee36c81dd0dac954eab7b6d32d4ed8ed48b1dcb2053fb398",
+   "size": 3116
+  },
+  "tatoeba/nob-spa_links.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/nob/nob-spa_links.tsv.bz2",
+   "sha256": "44f67361de993529c7764efd484b80e0b3edccc2b9ccd5e2afe2e5d5987b1102",
+   "size": 7469
+  },
+  "tatoeba/nob_sentences_detailed.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/nob/nob_sentences_detailed.tsv.bz2",
+   "sha256": "e0218600412554bfcf78f92861b8a1ecd1db0502639c0551a6b2a5d15894fd63",
+   "size": 378023
+  },
+  "tatoeba/por_sentences.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/por/por_sentences.tsv.bz2",
+   "sha256": "d79dfc10fdd0959a259e282f097ea6be59dd58d3d1fe69b1559fd8499efaab7c",
+   "size": 6408770
+  },
+  "tatoeba/spa_sentences.tsv.bz2": {
+   "url": "https://downloads.tatoeba.org/exports/per_language/spa/spa_sentences.tsv.bz2",
+   "sha256": "7872d2e66debfd8e73e96cc9bca9560a32cc914aee9c820649d7d3d5e7353f48",
+   "size": 6377900
+  },
+  "ud/UD_Arabic-PUD/ar_pud-ud-test.conllu": {
+   "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Arabic-PUD/r2.19/ar_pud-ud-test.conllu",
+   "sha256": "befc6dd18b5b8803644ae8208e2e5f52c0957a36437627c05110914ec42281a3",
+   "size": 2401101
+  },
+  "ud/UD_English-PUD/en_pud-ud-test.conllu": {
+   "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_English-PUD/r2.19/en_pud-ud-test.conllu",
+   "sha256": "befc5e901b58732f2308b1aac5cdd804d938362ab31c9fe400c61c28e8e155d8",
+   "size": 1415384
+  },
+  "ud/UD_Norwegian-Bokmaal/no_bokmaal-ud-dev.conllu": {
+   "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Norwegian-Bokmaal/r2.19/no_bokmaal-ud-dev.conllu",
+   "sha256": "282a0ed68207f010a24c6ebc1a5771e50aee28253bd18212650a90bd8e8ba698",
+   "size": 2371202
+  },
+  "ud/UD_Norwegian-Bokmaal/no_bokmaal-ud-test.conllu": {
+   "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Norwegian-Bokmaal/r2.19/no_bokmaal-ud-test.conllu",
+   "sha256": "e30a21e4bce9c2466b5bb24daa9974933f1e35b3b5c6459415ebb12498cc10b5",
+   "size": 1949632
+  },
+  "ud/UD_Norwegian-Bokmaal/no_bokmaal-ud-train.conllu": {
+   "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Norwegian-Bokmaal/r2.19/no_bokmaal-ud-train.conllu",
+   "sha256": "d33da7503a18226fe00c160a9eb3636b8c35e7df9d2c5eaeb9bd5ab55bde0bf3",
+   "size": 15883026
+  },
+  "ud/UD_Portuguese-PUD/pt_pud-ud-test.conllu": {
+   "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Portuguese-PUD/r2.19/pt_pud-ud-test.conllu",
+   "sha256": "876a701d49fcee4f329361a216ab0517de6dd9fd967dce497ab58c58c8c77420",
+   "size": 1595533
+  },
+  "ud/UD_Spanish-PUD/es_pud-ud-test.conllu": {
+   "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_Spanish-PUD/r2.19/es_pud-ud-test.conllu",
+   "sha256": "542ab95a9240fb66ade9d3d234fc34dfd0d5b041bdd304f005ce3573d93418c7",
+   "size": 1729764
+  },
+  "wikipedia/ara/Arabic_alphabet.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1386701763&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "c7ec339c8b373d00e0c03aa281a54f3beb398c51d156439bbd1767a2ea550f2d",
+   "size": 489109
+  },
+  "wikipedia/ara/Arabic_definite_article.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1374216977&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "99ffd5cdd9a3faac2697f59421e92c53e9d2f62ba8edf578c0c6c48a86246b7d",
+   "size": 131252
+  },
+  "wikipedia/ara/Arabic_grammar.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1387428824&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "7b33ea60479c135f14d71a4c4c4d044b733dfbc138b2cd5cac8bd516eb8be0f7",
+   "size": 287106
+  },
+  "wikipedia/ara/Arabic_nouns_and_adjectives.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1381928544&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "acaeceee1ead8278cf56f9d59e312f30ba09f7c3df58c021adcb0376d3a5ba33",
+   "size": 207464
+  },
+  "wikipedia/ara/Arabic_verbs.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1387843563&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "14497169e4833dbf9bf7c5f04238fb6ae3a0879e0cf97958bf2bae348fed983d",
+   "size": 441713
+  },
+  "wikipedia/ara/Broken_plural.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1382265378&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "0c099e6afb9726508f15fdd177ec8d3f39c8a7185b94a319a9749dcf9fc6f2eb",
+   "size": 64924
+  },
+  "wikipedia/ara/Standard_Arabic_phonology.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1386846749&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "85016cf898fadb7c66f5d4e94117387212bf3c4c0ab925fc398d4c22e7e4bddd",
+   "size": 258971
+  },
+  "wikipedia/nor/Bokmål.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1380751331&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "ca05f9e99b1c8323bc17fd4270ac5135cac48d660b4f59a274fdb30b97918e29",
+   "size": 164026
+  },
+  "wikipedia/nor/Danish_and_Norwegian_alphabet.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1386343139&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "04de575eea152f783c36ee456857e84d86f26acd227164845103214fd3db681b",
+   "size": 103294
+  },
+  "wikipedia/nor/Norwegian_language.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1383844642&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "a4672d842f329260019816b34c8137511558bf2bee1b4b99473b931512f016d6",
+   "size": 383770
+  },
+  "wikipedia/nor/Norwegian_orthography.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1380384399&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "3817073238c0815f70861992483d43d8f3eebcf6459d513e2150720eadab944d",
+   "size": 142807
+  },
+  "wikipedia/nor/Norwegian_phonology.json": {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&oldid=1381984262&prop=text%7Crevid&format=json&formatversion=2&disableeditsection=1&disablelimitreport=1&disabletoc=1",
+   "sha256": "0b052d5d0fa2ea7f8b22bb5a812f15d40a67d8be876370d5aa7b6da1382b12c6",
+   "size": 219507
+  }
+ }
+}

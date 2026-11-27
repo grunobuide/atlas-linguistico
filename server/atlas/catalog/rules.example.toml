@@ -1,0 +1,51 @@
+# Catalogue rules: an example.
+#
+# Atlas reads the rules of this computer from data/rules.toml (or from the file named in
+# ATLAS_RULES_FILE). That file is yours and is never versioned: it describes the folders of
+# your own library. Copy this one to data/rules.toml to start, then run `atlas scan` again
+# (material identities are stable across scans).
+#
+# Without any rule, the language of a book comes from the first language name in its path
+# ("German Course", "Deutsch Grammatik", "Spanish for English Speakers"), and the category
+# from keywords in the folder names and the title (CATEGORY_KEYWORDS in rules.py).
+#
+# Each rule has `path`: a regular expression (case-insensitive) tested against the path of
+# the material relative to the library folder, e.g. "Arabic/Dialects/Egyptian/Course 1".
+# Optional fields: lang (ISO 639-3), variety, meta_lang (language of instruction), category,
+# default_category. Each field is taken from the FIRST rule that matches and defines it, so
+# specific rules come before general ones. variety = "" clears a variety; lang = "" stops the
+# language from being guessed from the path.
+#
+# Categories: curso, gramatica, leitura, dicionario, escrita, cultura, catalogo, outros.
+# `category` forces the category; without it, the category is inferred from keywords and
+# `default_category` is used only when nothing matches.
+
+# ---------- A folder of dialect courses ----------
+[[rule]]
+path = '^Arabic/Dialects/'
+default_category = "curso"
+
+[[rule]]
+path = '^Arabic/Dialects/Egyptian'
+variety = "Egípcio"
+
+[[rule]]
+path = '^Arabic/Dialects/Maghrebi/.*morocc'
+variety = "Marroquino"
+
+[[rule]]
+path = '^Arabic'
+lang = "ara"
+
+# ---------- A collection whose name says nothing about the language ----------
+[[rule]]
+path = '^Bedtime Stories(/|$)'
+lang = "deu"
+category = "leitura"
+
+# ---------- Books in Russian for learners of Chinese ----------
+[[rule]]
+path = '^Chinese from Russian/'
+lang = "cmn"
+meta_lang = "rus"
+category = "curso"

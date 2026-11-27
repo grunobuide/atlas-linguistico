@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atlas Linguístico</title>
+  <meta name="description" content="Learn languages the way a linguist does: a local, open-source study environment where a Socratic AI tutor proposes and every example is checked against its source." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,500;1,400&family=Noto+Naskh+Arabic:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #F6F4EF; --raised: #FCFBF8; --sunk: #ECE8E0;
+      --ink: #1C1B19; --ink2: #4F4B44; --ink3: #6B665D;
+      --rule: #DCD6CB; --rule2: #C4BDB0;
+      --accent: #0E5C63; --accent-hover: #0A464C; --accent-ink: #FFFFFF; --accent-soft: #DFECEC;
+      --tutor: #6A4C93; --tutor-soft: #F0EBF6;
+      --you: #2546A3; --you-soft: #E9EEFA;
+      --ok: #2E6B3A; --ok-soft: #E3EFE3;
+      --almost: #8A5A00; --almost-soft: #FAEFD6;
+      --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --serif: 'Noto Serif', Georgia, serif;
+      --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', monospace;
+      --arabic: 'Noto Naskh Arabic', 'Noto Serif', serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --paper: #161513; --raised: #1E1D1A; --sunk: #262420;
+        --ink: #ECE7DD; --ink2: #C2BBAE; --ink3: #A39C90;
+        --rule: #34312C; --rule2: #4A463F;
+        --accent: #6FC2C2; --accent-hover: #8FD3D3; --accent-ink: #0B1F21; --accent-soft: #1C3133;
+        --tutor: #C6B2E8; --tutor-soft: #29233A;
+        --you: #A3BBFF; --you-soft: #1E2539;
+        --ok: #8CCB97; --ok-soft: #1C2B1F;
+        --almost: #E6B866; --almost-soft: #3A2E17;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font: 16px/1.6 var(--sans); font-feature-settings: 'cv11', 'ss01';
+    }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent-hover); }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    .ref { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.01em; color: var(--ink3); }
+    .tl { font-family: var(--serif); }
+    .ar { font-family: var(--arabic); font-size: 1.35em; line-height: 1.3; }
+    .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink3); margin: 0 0 12px; }
+    h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+    section { padding: 72px 0; border-top: 1px solid var(--rule); }
+
+    /* Header */
+    header { padding: 20px 0; }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .mark { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); text-decoration: none; }
+    .mark svg { flex: none; }
+    nav { display: flex; gap: 20px; font-size: 14px; }
+    nav a { color: var(--ink2); text-decoration: none; }
+    nav a:hover { color: var(--ink); }
+
+    /* Hero */
+    .hero { padding: 56px 0 72px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; align-items: center; }
+    .hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; }
+    .hero p.lede { font-size: 18px; color: var(--ink2); max-width: 34em; margin: 20px 0 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 6px;
+      font-weight: 500; font-size: 15px; text-decoration: none; border: 1px solid transparent;
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); }
+    .btn.primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+    .btn.quiet { border-color: var(--rule2); color: var(--ink); background: var(--raised); }
+    .btn.quiet:hover { border-color: var(--ink3); color: var(--ink); }
+
+    /* The specimen: one verified example, three voices */
+    .specimen { background: var(--raised); border: 1px solid var(--rule); border-radius: 10px; padding: 22px 22px 18px; }
+    .specimen .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+    .specimen .head strong { font-size: 15px; }
+    .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px dashed var(--rule); }
+    .row:last-child { border-bottom: 0; padding-bottom: 4px; }
+    .glyph { font-size: 13px; line-height: 1.9; text-align: center; }
+    .glyph.ok { color: var(--ok); }
+    .glyph.tutor { color: var(--tutor); }
+    .glyph.you { color: var(--you); }
+    .pair { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+    .pair .tl { font-size: 20px; }
+    .arrow { color: var(--ink3); }
+    .gloss { color: var(--tutor); font-size: 14px; }
+    .sc { font-variant: small-caps; letter-spacing: 0.04em; text-transform: lowercase; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 3px 8px;
+      border: 1px solid var(--rule2); border-radius: 4px; background: var(--paper);
+      font-family: var(--mono); font-size: 11.5px; color: var(--ink2); max-width: 100%;
+    }
+    .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .you-ink { color: var(--you); font-size: 14.5px; }
+    .tutor-ink { color: var(--tutor); font-size: 14.5px; }
+    .label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink3); display: block; margin-bottom: 2px; }
+
+    /* Principles */
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 36px; }
+    .grid3 h3 { font-size: 17px; margin-bottom: 8px; }
+    .grid3 p { margin: 0; color: var(--ink2); }
+    h2 { font-size: clamp(26px, 3.4vw, 34px); line-height: 1.15; max-width: 22em; }
+    .sub { color: var(--ink2); max-width: 40em; margin: 14px 0 0; font-size: 17px; }
+
+    /* Screens */
+    figure { margin: 36px 0 0; }
+    figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--raised); }
+    figcaption { margin-top: 10px; font-size: 14px; color: var(--ink3); }
+    .pair-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+
+    /* Session steps */
+    ol.steps { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--raised); }
+    ol.steps li { padding: 24px; border-right: 1px solid var(--rule); }
+    ol.steps li:last-child { border-right: 0; }
+    ol.steps .n { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    ol.steps h3 { font-size: 16px; margin: 6px 0 8px; }
+    ol.steps p { margin: 0; color: var(--ink2); font-size: 15px; }
+    .sentence { font-size: 15px; color: var(--ink); background: var(--sunk); border-radius: 6px; padding: 10px 12px; margin-top: 12px; }
+    .sentence em { font-style: normal; color: var(--accent); border-bottom: 1px solid var(--accent); }
+
+    /* Sources table */
+    table { width: 100%; border-collapse: collapse; margin-top: 32px; font-size: 15px; }
+    th, td { text-align: left; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink3); font-weight: 500; }
+    td.ref { white-space: nowrap; }
+    .table-scroll { overflow-x: auto; }
+
+    /* Install */
+    pre { margin: 24px 0 0; padding: 18px 20px; background: var(--sunk); border-radius: 10px; overflow-x: auto; font: 14px/1.7 var(--mono); color: var(--ink); }
+    pre .c { color: var(--ink3); }
+    .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 28px; font-size: 15px; color: var(--ink2); }
+    .notes strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px; }
+
+    footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; font-size: 14px; color: var(--ink3); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 32px; }
+      .grid3, .notes { grid-template-columns: 1fr; gap: 24px; }
+      ol.steps { grid-template-columns: 1fr; }
+      ol.steps li { border-right: 0; border-bottom: 1px solid var(--rule); }
+      ol.steps li:last-child { border-bottom: 0; }
+      .pair-figs { grid-template-columns: 1fr; }
+      nav { display: none; }
+      section { padding: 56px 0; }
+    }
+    @media (max-width: 480px) {
+      .wrap { padding: 0 16px; }
+      .specimen { padding: 18px 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="mark" href="#">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
+          <path d="M7 19 L13 6 L19 19 M9.5 14 H16.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Atlas Linguístico
+      </a>
+      <nav aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#collection">Open collection</a>
+        <a href="#install">Install</a>
+        <a class="repo" href="https://github.com">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <p class="eyebrow">Open source · runs on your computer</p>
+        <h1>Learn languages the way a linguist does.</h1>
+        <p class="lede">Investigate a phenomenon from examples in real texts, with an AI tutor that asks before it tells. The tutor proposes. Atlas checks every example word for word against the page it came from and shows you the source.</p>
+        <div class="actions">
+          <a class="btn primary repo" href="https://github.com">Get Atlas on GitHub</a>
+          <a class="btn quiet" href="#install">Install in one command</a>
+        </div>
+      </div>
+
+      <div class="specimen" aria-label="An example from a topic on the Arabic broken plural">
+        <div class="head">
+          <strong>Broken plural</strong>
+          <span class="ref">Arabic · topic</span>
+        </div>
+        <div class="row">
+          <span class="glyph ok" title="From the source, checked by the code">■</span>
+          <div>
+            <span class="label">From the source, checked</span>
+            <div class="pair">
+              <span class="tl">maktab</span><span class="arrow">→</span><span class="tl">makātib</span>
+              <span class="ar" lang="ar" dir="rtl">مَكْتَب ← مَكَاتِب</span>
+            </div>
+            <span class="chip" title="Language-DB-V1 · Wikipedia · Arabic nouns and adjectives · CC BY-SA 4.0"><span>Language-DB-V1 · Wikipedia · Arabic nouns and adjectives · CC BY-SA 4.0</span></span>
+          </div>
+        </div>
+        <div class="row">
+          <span class="glyph tutor" title="Proposed by the tutor, not verified">◇</span>
+          <div>
+            <span class="label">The tutor's gloss</span>
+            <span class="gloss">office.<span class="sc">PL</span> · “offices”</span>
+          </div>
+        </div>
+        <div class="row">
+          <span class="glyph you" title="What you wrote">●</span>
+          <div>
+            <span class="label">Your hypothesis</span>
+            <span class="you-ink">The root k-t-b stays; the vowels between the consonants change, and the plural has no ending.</span>
+          </div>
+        </div>
+        <div class="row">
+          <span class="glyph tutor" title="Proposed by the tutor, not verified">◇</span>
+          <div>
+            <span class="label">The tutor asks</span>
+            <span class="tutor-ink">If that is the pattern, what would you predict for <span class="tl">maktaba</span>, “library”?</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="how">
+      <div class="wrap">
+        <p class="eyebrow">Principles</p>
+        <h2>A tutor that proposes and code that checks.</h2>
+        <p class="sub">Language models are good at explaining and bad at remembering where a sentence came from. So in Atlas, the model never has the last word on the data.</p>
+        <div class="grid3">
+          <div>
+            <h3>Every example has a source</h3>
+            <p>An example stays only if its form is on the page, and it cites the book and page or the open item with its author and licence. Forms it recognises as a neighbouring phenomenon are set aside with the reason, and you can remove or restore any example.</p>
+          </div>
+          <div>
+            <h3>Memory made of evidence</h3>
+            <p>A topic moves from <em>presented</em> to <em>practised with help</em>, <em>demonstrated</em> and <em>remembered after an interval</em>, based only on your own answers. Review is spaced with FSRS. There are no streaks, levels or points.</p>
+          </div>
+          <div>
+            <h3>Your books stay here</h3>
+            <p>Point Atlas at your own PDFs, EPUBs and course audio. They are catalogued, read, transcribed and linked to their recordings on your computer. Nothing is uploaded, and the tutor can run locally with Ollama.</p>
+          </div>
+        </div>
+
+        <figure>
+          <img src="img/topic.png" alt="A topic page: the tutor's summary of the Arabic broken plural, the verified examples with source chips, and the student's evidence in the margin" loading="lazy" width="1440" height="960" />
+          <figcaption>A topic: the tutor's summary (◇), the verified examples (■) with their sources, and your evidence in the margin.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <p class="eyebrow">A session</p>
+        <h2>Ten minutes, one question about the language.</h2>
+        <ol class="steps">
+          <li>
+            <span class="n">01</span>
+            <h3>Say what you have time for</h3>
+            <p>Atlas proposes what to do next, says how long it takes and why, without calling a model.</p>
+            <p class="sentence">I have <em>10 min</em> for <em>Arabic</em> and I want to <em>explore</em>.</p>
+          </li>
+          <li>
+            <span class="n">02</span>
+            <h3>Investigate</h3>
+            <p>Look at the data, write a hypothesis, predict new forms and test them against the sources. Hints are there if you ask, and they are counted.</p>
+          </li>
+          <li>
+            <span class="n">03</span>
+            <h3>Close with a record</h3>
+            <p>The session ends with what you formulated, each idea quoted from your own answers. Anything that only came from a hint or from the tutor is listed apart. Every item can be corrected.</p>
+          </li>
+        </ol>
+        <div class="pair-figs">
+          <figure>
+            <img src="img/home.png" alt="The Today screen with the session sentence and a suggestion with its reason" loading="lazy" width="1440" height="960" />
+            <figcaption>Today: the session sentence and a suggestion, with the reason for it.</figcaption>
+          </figure>
+          <figure>
+            <img src="img/library.png" alt="The Library: the open collection Language-DB-V1 with each source, its licence and its attribution" loading="lazy" width="1440" height="960" />
+            <figcaption>The Library: the open collection, with the licence and attribution of each source.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="collection">
+      <div class="wrap">
+        <p class="eyebrow">Language-DB-V1</p>
+        <h2>An open collection to start with.</h2>
+        <p class="sub">Atlas works without any books of your own. Language-DB-V1 is downloaded once (about 70 MB), checked against pinned checksums and built on your computer. Arabic and Norwegian are the first languages. Every item keeps its licence and attribution.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Source</th><th>What it brings</th><th>Licence</th></tr></thead>
+            <tbody>
+              <tr><td>Wikipedia, 12 grammar articles at fixed revisions</td><td>Explanations</td><td class="ref">CC BY-SA 4.0</td></tr>
+              <tr><td>Tatoeba, Norwegian Bokmål and Arabic, with English, Portuguese and Spanish translations</td><td>Example sentences</td><td class="ref">CC BY 2.0 FR</td></tr>
+              <tr><td>Universal Dependencies r2.19: Norwegian Bokmål NDT, Arabic PUD</td><td>Analysed sentences</td><td class="ref">CC BY-SA 4.0 / 3.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <p class="eyebrow">Install</p>
+        <h2>One command, then five short questions.</h2>
+        <p class="sub">You need <a href="https://git-scm.com">git</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. uv installs Python by itself. You do not need Node.js or a graphics card.</p>
+        <pre><code><span class="repo-clone">git clone https://github.com/… atlas</span> &amp;&amp; cd atlas
+uv run --directory server atlas start   <span class="c"># opens http://127.0.0.1:8000</span></code></pre>
+        <div class="notes">
+          <div><strong>A first-run assistant</strong>It asks for the interface language, the languages you study, the tutor, your books (optional), and builds the open collection.</div>
+          <div><strong>Any tutor, or none</strong>Ollama on your computer (about 6 GB, works without a GPU), or an API key for Anthropic, Gemini or any OpenAI-compatible server. Keys stay on the server.</div>
+          <div><strong>English, Portuguese, Spanish</strong>The interface comes in three languages, and the tutor explains and translates in the one you choose.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Atlas Linguístico is free software under the GNU AGPL v3.0 or later.</span>
+      <span><a class="repo-issues" href="https://github.com">Feedback and issues</a></span>
+    </div>
+  </footer>
+
+  <script>
+    // On GitHub Pages (owner.github.io/repo/), the links point to github.com/owner/repo.
+    (function () {
+      var m = location.hostname.match(/^([^.]+)\.github\.io$/);
+      var repo = m && location.pathname.split('/').filter(Boolean)[0];
+      if (!repo) return;
+      var url = 'https://github.com/' + m[1] + '/' + repo;
+      document.querySelectorAll('a.repo').forEach(function (a) { a.href = url; });
+      document.querySelectorAll('a.repo-issues').forEach(function (a) { a.href = url + '/issues'; });
+      document.querySelectorAll('.repo-clone').forEach(function (s) { s.textContent = 'git clone ' + url + ' atlas'; });
+    })();
+  </script>
+</body>
+</html>

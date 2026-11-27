@@ -1,0 +1,387 @@
+"""Pertinência dos exemplos: o exemplo é do tema, ou de um fenômeno vizinho que a página trata junto?
+
+O plano do tema (do modelo) diz o que é a forma de cada exemplo (`form_label`), a forma de base com
+que ela contrasta (`base_label`) e os fenômenos vizinhos cujos exemplos não entram (`contrasts`),
+com os termos com que os livros os nomeiam. O código confere cada exemplo, sem modelo:
+
+| Conferência | O exemplo sai quando                                                              |
+| ----------- | --------------------------------------------------------------------------------- |
+| seção       | o termo mais próximo antes da forma na página nomeia um fenômeno vizinho, e não o |
+|             | tema, nem há um termo do tema logo antes dele ("broken plurals or sound plurals") |
+|             | — em todas as ocorrências da forma; numa página sem nenhum dos termos, vale o     |
+|             | último termo da página anterior (a seção continua)                                |
+| rótulo      | o rótulo que o próprio modelo deu ao exemplo nomeia a forma de base ou um         |
+|             | fenômeno vizinho, e não a forma do tema ("singular", "plural regular")            |
+| base        | a forma, sem forma relacionada, é a forma de base de outro exemplo do tema        |
+
+Um exemplo posto de lado fica oculto, com o motivo (`units.doubt`); se o estudante o restaura, ele
+fica confirmado e as conferências seguintes não mexem mais nele. O exemplo ocultado à mão também
+fica como está.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+
+from ..content.text import SCRIPT_RANGES, search_form, translit_fold
+from ..i18n import tr
+
+MAX_CONTRASTS = 3
+MAX_TERMS = 4
+TAIL = 1500  # do fim da página anterior, o trecho em que se procura o termo da seção
+BOTH = 150  # termos do tema e do vizinho a menos disto um do outro: a passagem trata dos dois
+
+
+def _squash(value) -> str:
+    return " ".join(str(value or "").split())
+
+
+def _fold(term: str) -> str:
+    from .planner import _norm  # importação tardia: o planejador importa os temas
+
+    return " ".join(_norm(search_form(term)).split())
+
+
+def _within(small: str, big: str) -> bool:
+    """`small` aparece em `big` como palavras inteiras ("plural" em "broken plural")."""
+    return bool(small) and re.search(rf"(?<!\w){re.escape(small)}(?!\w)", big) is not None
+
+
+def _words(text: str) -> set[str]:
+    from .planner import _tokens
+
+    return {w[:-1] if w.endswith("s") and len(w) > 4 else w for w in _tokens(text)}
+
+
+def _names(label_words: set[str], name: set[str]) -> bool:
+    """O rótulo nomeia isto? A maioria das palavras próprias do nome está no rótulo."""
+    return bool(name) and len(name & label_words) >= max(1, round(0.6 * len(name)))
+
+
+# ---------------------------------------------------------------- alcance do tema
+
+
+def clean_scope(raw: dict, title: str, queries: list[str], *, free: list[str] = ()) -> dict:
+    """O alcance proposto pelo modelo, sem o que não separa nada. Sai o vizinho com o nome do tema
+    e o que não é da mesma categoria: um vizinho é outra maneira de fazer o mesmo, e o nome dele
+    tem uma palavra em comum com a forma do tema ("plural regular" para "plural fracto"; "frase
+    interrogativa" não é vizinho de "oração com o verbo em segunda posição", que pode ser uma
+    pergunta). Sai também o termo que nomeia o tema ou é geral demais (contido num termo do tema).
+
+    `free`: termos de busca do tema que o vizinho pode tomar para si (os que o modelo propôs no
+    mesmo plano; ver `split_queries`)."""
+    form_label = _squash(raw.get("form_label"))[:80] or title
+    base_label = _squash(raw.get("base_label"))[:80]
+    free_terms = {_fold(q) for q in free}
+    topic_terms = [_fold(q) for q in queries]
+
+    def names_topic(f: str) -> bool:
+        # igual a um termo do tema (a não ser um livre), ou contido nele: não separa nada
+        return any((f != q or q not in free_terms) and _within(f, q) for q in topic_terms)
+
+    category = _words(form_label) | _words(title)
+    contrasts = []
+    for c in (raw.get("contrasts") or [])[: MAX_CONTRASTS * 2]:
+        if not isinstance(c, dict):
+            continue
+        label = _squash(c.get("label"))[:80]
+        words = _words(label)
+        # sem palavra própria, é o tema; sem palavra em comum, é de outra categoria
+        if not words - category or not words & category:
+            continue
+        terms, seen = [], set()
+        for t in c.get("terms") or []:
+            t = _squash(t)[:60]
+            f = _fold(t)
+            if len(f) < 3 or f in seen or names_topic(f):
+                continue
+            seen.add(f)
+            terms.append(t)
+        if terms:
+            contrasts.append({"label": label, "terms": terms[:MAX_TERMS]})
+        if len(contrasts) == MAX_CONTRASTS:
+            break
+    return {"form_label": form_label, "base_label": base_label, "contrasts": contrasts}
+
+
+def split_queries(raw: dict, title: str, proposed: list[str], extra: list[str]) -> tuple[list[str], dict]:
+    """O plano de um tema novo: o termo que o modelo pôs na busca e também entre os vizinhos é
+    do vizinho ("broken plural" num tema de plural regular traria as páginas do plural fracto) e
+    sai da busca; os termos já conferidos nos livros (`extra`, os de um passo de percurso) ficam.
+    Devolve (termos de busca, alcance)."""
+    from .topics import clean_queries
+
+    queries = clean_queries(list(proposed) + list(extra), limit=8)
+    scope = clean_scope(raw, title, queries, free=[q for q in proposed if _fold(q) not in {_fold(x) for x in extra}])
+    taken = {_fold(t) for c in scope["contrasts"] for t in c["terms"]}
+    rest = [q for q in queries if _fold(q) not in taken]
+    if not rest:  # tudo era do vizinho: a busca fica, e o vizinho perde esses termos
+        return queries, clean_scope(raw, title, queries)
+    return rest, scope
+
+
+def load_scope(raw: str | None) -> dict | None:
+    return json.loads(raw) if raw else None
+
+
+def plan_scope(conn: sqlite3.Connection, topic_id: int, llm) -> dict:
+    """O alcance de um tema montado antes da conferência (uma chamada ao modelo)."""
+    from . import prompts
+    from .topics import meta_languages, prompt_label
+
+    t = conn.execute("SELECT lang, title, summary, queries FROM topics WHERE id = ?", (topic_id,)).fetchone()
+    label = prompt_label(t["lang"])
+    queries = json.loads(t["queries"])
+    data = llm(
+        prompts.PLAN_SYSTEM,
+        prompts.scope_user(t["title"], t["summary"] or "", queries, label, meta_languages(conn, t["lang"])),
+        prompts.SCOPE_SCHEMA,
+    )
+    scope = clean_scope(data, t["title"], queries)
+    with conn:
+        conn.execute("UPDATE topics SET scope = ? WHERE id = ?", (json.dumps(scope, ensure_ascii=False), topic_id))
+    return scope
+
+
+# ---------------------------------------------------------------- seção da página
+
+
+def anchors(scope: dict, queries: list[str]) -> list[tuple[str, str, str]]:
+    """(termo, "topic" | "contrast", rótulo). Um termo do tema contido num termo de um vizinho
+    ("plural" em "broken plural") não diz de que seção é a forma e fica de fora."""
+    contrast = [(t, "contrast", c["label"]) for c in scope.get("contrasts") or [] for t in c["terms"]]
+    folded = [_fold(t) for t, _, _ in contrast]
+    topic = [(q, "topic", scope.get("form_label") or "") for q in queries if not any(_within(_fold(q), f) for f in folded)]
+    return topic + contrast
+
+
+def space_text(text: str, space: str) -> str:
+    """O texto no espaço em que as formas são achadas (topics._spots): "sf" é a escrita da língua
+    sem vogais, "tf" a transliteração normalizada."""
+    return search_form(text).casefold() if space == "sf" else translit_fold(text)
+
+
+def _term_pattern(term: str) -> str:
+    """O termo como palavras inteiras, com o plural ("broken plurals") e, entre duas palavras dele,
+    no máximo uma a mais ("sound masculine plural" para "sound plural")."""
+    words = [re.escape(w) + r"\w{0,3}" for w in term.split()]
+    return r"(?<!\w)" + r"(?:\s+\w+)?\s+".join(words) + r"(?!\w)"
+
+
+def term_hits(text: str, terms: list[tuple[str, str, str]]) -> list[tuple[int, int, str, str, str]]:
+    """Onde cada termo aparece (início, fim, tipo, rótulo, termo), como palavras (aceita o plural
+    e uma palavra no meio: "sound masculine plural"); quando dois se sobrepõem, fica o mais longo."""
+    hits = []
+    for term, kind, label in terms:
+        if len(term) < 3:
+            continue
+        for m in re.finditer(_term_pattern(term), text):
+            hits.append((m.start(), m.end(), kind, label, term))
+    hits.sort(key=lambda h: (h[0], h[0] - h[1]))
+    out: list[tuple[int, int, str, str, str]] = []
+    for h in hits:
+        if out and h[0] < out[-1][1]:
+            if h[1] - h[0] > out[-1][1] - out[-1][0]:
+                out[-1] = h
+            continue
+        out.append(h)
+    return out
+
+
+class PageTerms:
+    """Os termos do tema e dos vizinhos numa página, nos dois espaços de comparação."""
+
+    def __init__(self, text: str, prev_text: str | None, terms: list[tuple[str, str, str]]):
+        self.hits, self.prev = {}, {}
+        for space in ("sf", "tf"):
+            normalized = [(space_text(t, space), kind, label) for t, kind, label in terms]
+            self.hits[space] = term_hits(space_text(text, space), normalized)
+            if not self.hits[space]:  # a página não nomeia nada: continua a seção da anterior
+                self.prev[space] = term_hits(space_text((prev_text or "")[-TAIL:], space), normalized)[-2:]
+
+    def section(self, spots: dict[str, list[int]]) -> tuple[str, str] | None:
+        """Se a forma aparece só depois de termos de vizinhos: (rótulo, termo como na página)."""
+        found = None
+        for space, positions in spots.items():
+            hits = self.hits.get(space) or []
+            for pos in positions:
+                before = [h for h in hits if h[1] <= pos] or self.prev.get(space) or []
+                h = before[-1] if before else None
+                g = before[-2] if len(before) > 1 else None
+                if h is None or h[2] == "topic" or (g and g[2] == "topic" and h[0] - g[1] <= BOTH):
+                    return None
+                found = found or h
+        return (found[3], found[4]) if found else None
+
+
+# ---------------------------------------------------------------- as conferências
+
+
+def label_doubt(label: str | None, scope: dict, *, paired: bool = False) -> str | None:
+    """O rótulo do exemplo nomeia a forma de base ou um vizinho, e não a forma do tema?
+
+    A forma de base só conta num exemplo sem forma relacionada (o par mostra o contraste do tema:
+    "pretérito imperfeito ← infinitivo imperfeito" num tema de aspecto) e com o nome dela inteiro
+    no rótulo; um vizinho, com a maioria das palavras próprias do nome."""
+    lw = _words(label or "")
+    if not lw:
+        return None
+    form = _words(scope.get("form_label") or "")
+    base = scope.get("base_label") or ""
+    others = ([("base", base)] if base else []) + [("contrast", c["label"]) for c in scope.get("contrasts") or []]
+    other_words = set().union(*(_words(lab) for _, lab in others)) if others else set()
+    if _names(lw, form - other_words):
+        return None
+    for kind, lab in others:
+        own = _words(lab) - form
+        if kind == "base" and (paired or not own or not own <= lw):
+            continue
+        if _names(lw, own):
+            if kind == "base":
+                return tr("o próprio rótulo do exemplo ({label}) diz que ele é a forma de base: {other}", label=label, other=lab)
+            return tr("o próprio rótulo do exemplo ({label}) diz que ele é outro fenômeno: {other}", label=label, other=lab)
+    return None
+
+
+def section_doubt(section: tuple[str, str] | None) -> str | None:
+    if not section:
+        return None
+    label, term = section
+    return tr("na página, a forma vem depois de “{term}”, que trata de {label}", term=term, label=label)
+
+
+def base_doubts(units: list[dict]) -> dict[int, str]:
+    """Formas sem forma relacionada que o livro dá como base de outro exemplo do tema."""
+    from .topics import unit_key
+
+    bases: dict[str, dict] = {}
+    for u in units:
+        rel = u.get("related") or {}
+        key = unit_key(rel.get("text") or "", rel.get("translit"))
+        if key:
+            bases.setdefault(key, u)
+    out = {}
+    for u in units:
+        if u.get("related"):
+            continue
+        other = bases.get(unit_key(u["text"], u.get("translit")))
+        if other and other["id"] != u["id"]:
+            what = (other["related"].get("label") or tr("forma de base")).lower()
+            out[u["id"]] = tr("o livro dá essa forma como {what} de {form}", what=what, form=other["text"])
+    return out
+
+
+def check_units(conn: sqlite3.Connection, topic_id: int) -> dict:
+    """Confere os exemplos do tema contra o alcance; põe de lado (oculta, com o motivo) os de fora
+    e devolve à lista os que a conferência anterior tinha posto de lado e agora passam."""
+    from .topics import _spots, language, list_units
+
+    t = conn.execute("SELECT lang, kind, queries, scope FROM topics WHERE id = ?", (topic_id,)).fetchone()
+    scope = load_scope(t["scope"]) if t else None
+    if not scope or t["kind"] == "lesson":
+        return {"checked": 0, "doubted": 0, "restored": 0, "hidden": []}
+    non_latin = language(t["lang"])["script"] in SCRIPT_RANGES
+    terms = anchors(scope, json.loads(t["queries"]))
+    units = list_units(conn, topic_id, include_hidden=True)
+    pages: dict[tuple[int, int], tuple[str, str, PageTerms]] = {}
+
+    def page(material_id: int, n: int):
+        key = (material_id, n)
+        if key not in pages:
+            rows = {
+                r["page"]: r["text"]
+                for r in conn.execute(
+                    "SELECT page, text FROM pages WHERE material_id = ? AND page IN (?, ?)", (material_id, n - 1, n)
+                )
+            }
+            text = rows.get(n) or ""
+            pages[key] = (
+                search_form(text).casefold(), translit_fold(text), PageTerms(text, rows.get(n - 1), terms)
+            )  # fmt: skip
+        return pages[key]
+
+    open_ = [u for u in units if not u["confirmed"] and (not u["hidden"] or u["doubt"])]
+    doubts: dict[int, str | None] = {}
+    for u in open_:
+        src = u["source"]
+        page_sf, page_tf, pt = page(src["material_id"], src["page"])
+        _, spots = _spots(u["text"], u.get("translit") or "", page_sf, page_tf, non_latin)
+        doubts[u["id"]] = section_doubt(pt.section(spots)) if spots else None
+        doubts[u["id"]] = doubts[u["id"]] or label_doubt(u.get("label"), scope, paired=bool(u.get("related")))
+    # a base: entre os que ficam e os confirmados (um exemplo posto de lado ainda mostra a base dele)
+    for uid, why in base_doubts(units).items():
+        if uid in doubts and not doubts[uid]:
+            doubts[uid] = why
+
+    hidden, restored = [], 0
+    with conn:
+        for u in open_:
+            why = doubts[u["id"]]
+            if why and (not u["hidden"] or u["doubt"] != why):
+                conn.execute("UPDATE units SET hidden = 1, doubt = ? WHERE id = ?", (why, u["id"]))
+                if not u["hidden"]:
+                    hidden.append(u["id"])
+            elif not why and u["doubt"]:
+                conn.execute("UPDATE units SET hidden = 0, doubt = NULL WHERE id = ?", (u["id"],))
+                restored += 1
+    doubted = sum(1 for u in open_ if doubts[u["id"]])
+    return {"checked": len(open_), "doubted": doubted, "restored": restored, "hidden": hidden}
+
+
+def confirm(conn: sqlite3.Connection, unit_id: int) -> None:
+    """O estudante restaurou o exemplo: ele é do tema, e a conferência não mexe mais nele."""
+    with conn:
+        conn.execute("UPDATE units SET confirmed = 1, doubt = NULL WHERE id = ?", (unit_id,))
+
+
+def run_check(conn: sqlite3.Connection, topic_id: int, settings, *, llm=None, progress=None) -> dict:
+    """Confere um tema já montado (tarefa "check"): o alcance, se o tema ainda não tem (modelo), e
+    os exemplos (código). Se saiu um exemplo da investigação e ninguém a está fazendo, ela é
+    montada de novo com os exemplos que ficaram."""
+    from ..ai.providers import JsonModel
+    from .topics import build_discovery, list_units
+
+    progress = progress or (lambda *_: None)
+    t = conn.execute("SELECT kind, scope FROM topics WHERE id = ?", (topic_id,)).fetchone()
+    if not t or t["kind"] == "lesson":
+        raise ValueError(tr("Só os temas de exploração têm a conferência dos exemplos"))
+    model = llm
+    try:
+        if t["scope"] is None:
+            progress("scope", 0, 1)
+            model = model or JsonModel(conn, settings)
+            plan_scope(conn, topic_id, model)
+            progress("scope", 1, 1)
+        progress("check", 0, 1)
+        r = check_units(conn, topic_id)
+        progress("check", 1, 1)
+        r["discovery"] = False
+        if r["hidden"] and _in_discovery(conn, topic_id, set(r["hidden"])) and not _investigating(conn, topic_id):
+            if len(list_units(conn, topic_id)) >= 4:
+                progress("activity", 0, 1)
+                model = model or JsonModel(conn, settings)
+                build_discovery(conn, topic_id, model, getattr(model, "label", None))
+                progress("activity", 1, 1)
+                r["discovery"] = True
+        return r
+    finally:
+        if model is not None and llm is None:
+            model.close()
+
+
+def _in_discovery(conn: sqlite3.Connection, topic_id: int, unit_ids: set[int]) -> bool:
+    row = conn.execute(
+        "SELECT content FROM activities WHERE topic_id = ? AND kind = 'discovery'", (topic_id,)
+    ).fetchone()
+    if not row:
+        return False
+    steps = json.loads(row["content"]).get("steps") or []
+    return any(set(st.get("unit_ids") or []) & unit_ids for st in steps)
+
+
+def _investigating(conn: sqlite3.Connection, topic_id: int) -> bool:
+    return conn.execute(
+        "SELECT 1 FROM sessions WHERE topic_id = ? AND status = 'active' LIMIT 1", (topic_id,)
+    ).fetchone() is not None

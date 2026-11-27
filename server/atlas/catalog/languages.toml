@@ -1,0 +1,238 @@
+# Línguas conhecidas pelo catálogo. Chave = ISO 639-3.
+# name = em português; name_en, name_es = nas outras línguas da interface (Fase 15).
+# script = ISO 15924; dir = ltr | rtl; pilot = línguas do piloto (aparecem primeiro).
+
+[ara]
+name = "Árabe"
+name_en = "Arabic"
+name_es = "Árabe"
+endonym = "العربية"
+script = "Arab"
+dir = "rtl"
+pilot = true
+
+[nor]
+name = "Norueguês"
+name_en = "Norwegian"
+name_es = "Noruego"
+endonym = "norsk"
+script = "Latn"
+dir = "ltr"
+pilot = true
+
+[ces]
+name = "Tcheco"
+name_en = "Czech"
+name_es = "Checo"
+endonym = "čeština"
+script = "Latn"
+dir = "ltr"
+
+[cmn]
+name = "Chinês (mandarim)"
+name_en = "Chinese (Mandarin)"
+name_es = "Chino (mandarín)"
+endonym = "普通话"
+script = "Hans"
+dir = "ltr"
+
+[dan]
+name = "Dinamarquês"
+name_en = "Danish"
+name_es = "Danés"
+endonym = "dansk"
+script = "Latn"
+dir = "ltr"
+
+[deu]
+name = "Alemão"
+name_en = "German"
+name_es = "Alemán"
+endonym = "Deutsch"
+script = "Latn"
+dir = "ltr"
+
+[ell]
+name = "Grego moderno"
+name_en = "Modern Greek"
+name_es = "Griego moderno"
+endonym = "ελληνικά"
+script = "Grek"
+dir = "ltr"
+
+[eus]
+name = "Basco"
+name_en = "Basque"
+name_es = "Vasco"
+endonym = "euskara"
+script = "Latn"
+dir = "ltr"
+
+[fas]
+name = "Persa"
+name_en = "Persian"
+name_es = "Persa"
+endonym = "فارسی"
+script = "Arab"
+dir = "rtl"
+
+[fra]
+name = "Francês"
+name_en = "French"
+name_es = "Francés"
+endonym = "français"
+script = "Latn"
+dir = "ltr"
+
+[gle]
+name = "Irlandês"
+name_en = "Irish"
+name_es = "Irlandés"
+endonym = "Gaeilge"
+script = "Latn"
+dir = "ltr"
+
+[hbs]
+name = "Servo-croata (BCMS)"
+name_en = "Serbo-Croatian (BCMS)"
+name_es = "Serbocroata (BCMS)"
+endonym = "srpskohrvatski"
+script = "Latn"
+dir = "ltr"
+
+[hin]
+name = "Híndi"
+name_en = "Hindi"
+name_es = "Hindi"
+endonym = "हिन्दी"
+script = "Deva"
+dir = "ltr"
+
+[hun]
+name = "Húngaro"
+name_en = "Hungarian"
+name_es = "Húngaro"
+endonym = "magyar"
+script = "Latn"
+dir = "ltr"
+
+[ita]
+name = "Italiano"
+name_en = "Italian"
+name_es = "Italiano"
+endonym = "italiano"
+script = "Latn"
+dir = "ltr"
+
+[jpn]
+name = "Japonês"
+name_en = "Japanese"
+name_es = "Japonés"
+endonym = "日本語"
+script = "Jpan"
+dir = "ltr"
+
+[kor]
+name = "Coreano"
+name_en = "Korean"
+name_es = "Coreano"
+endonym = "한국어"
+script = "Kore"
+dir = "ltr"
+
+[pol]
+name = "Polonês"
+name_en = "Polish"
+name_es = "Polaco"
+endonym = "polski"
+script = "Latn"
+dir = "ltr"
+
+[rus]
+name = "Russo"
+name_en = "Russian"
+name_es = "Ruso"
+endonym = "русский"
+script = "Cyrl"
+dir = "ltr"
+
+[spa]
+name = "Espanhol"
+name_en = "Spanish"
+name_es = "Español"
+endonym = "español"
+script = "Latn"
+dir = "ltr"
+
+[swa]
+name = "Suaíli"
+name_en = "Swahili"
+name_es = "Suajili"
+endonym = "Kiswahili"
+script = "Latn"
+dir = "ltr"
+
+[swe]
+name = "Sueco"
+name_en = "Swedish"
+name_es = "Sueco"
+endonym = "svenska"
+script = "Latn"
+dir = "ltr"
+
+[tur]
+name = "Turco"
+name_en = "Turkish"
+name_es = "Turco"
+endonym = "Türkçe"
+script = "Latn"
+dir = "ltr"
+
+[ukr]
+name = "Ucraniano"
+name_en = "Ukrainian"
+name_es = "Ucraniano"
+endonym = "українська"
+script = "Cyrl"
+dir = "ltr"
+
+[urd]
+name = "Urdu"
+name_en = "Urdu"
+name_es = "Urdu"
+endonym = "اردو"
+script = "Arab"
+dir = "rtl"
+
+[vie]
+name = "Vietnamita"
+name_en = "Vietnamese"
+name_es = "Vietnamita"
+endonym = "tiếng Việt"
+script = "Latn"
+dir = "ltr"
+
+# Línguas que aparecem só como língua de instrução
+[eng]
+name = "Inglês"
+name_en = "English"
+name_es = "Inglés"
+endonym = "English"
+script = "Latn"
+dir = "ltr"
+
+[fin]
+name = "Finlandês"
+name_en = "Finnish"
+name_es = "Finés"
+endonym = "suomi"
+script = "Latn"
+dir = "ltr"
+
+[por]
+name = "Português"
+name_en = "Portuguese"
+name_es = "Portugués"
+endonym = "português"
+script = "Latn"
+dir = "ltr"

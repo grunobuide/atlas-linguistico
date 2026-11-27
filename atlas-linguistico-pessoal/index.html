@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Atlas</title>
+  <script>
+    // o tema escolhido nas Configurações, antes do primeiro desenho (sem piscar)
+    try {
+      const theme = localStorage.getItem('atlas.theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: 'var(--paper)', raised: 'var(--raised)', sunk: 'var(--sunk)',
+            ink: 'var(--ink)', ink2: 'var(--ink2)', ink3: 'var(--ink3)',
+            rule: 'var(--rule)', rule2: 'var(--rule2)', ctl: 'var(--ctl)',
+            accent: 'var(--accent)', 'accent-ink': 'var(--accent-ink)', 'accent-soft': 'var(--accent-soft)',
+            tutor: 'var(--tutor)', 'tutor-soft': 'var(--tutor-soft)', you: 'var(--you)', 'you-soft': 'var(--you-soft)',
+            ok: 'var(--ok)', 'ok-soft': 'var(--ok-soft)', almost: 'var(--almost)', 'almost-soft': 'var(--almost-soft)',
+            miss: 'var(--miss)', 'miss-soft': 'var(--miss-soft)'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            serif: ['Noto Serif', 'Georgia', 'serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'monospace']
+          }
+        },
+        // os raios do Marginalia: 2 (marcas), 4 (chips), 6 (controles), 10 (cartões); com os nomes do kit
+        borderRadius: {
+          none: '0', sm: '2px', DEFAULT: '4px', md: '4px', lg: '6px', xl: '10px', '2xl': '10px', full: '9999px',
+          mark: '2px', chip: '4px', ctl: '6px', card: '10px'
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif:ital,wght@0,400;0,500;1,400&family=Noto+Naskh+Arabic:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <a href="#app-root" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn sm" data-i18n="Skip to content">Skip to content</a>
+  <header class="border-b border-rule bg-paper sticky top-0 z-30">
+    <div class="max-w-[1240px] mx-auto px-4 sm:px-8 min-h-[64px] py-2 flex flex-wrap md:flex-nowrap items-center gap-x-3 gap-y-1 md:gap-x-7">
+      <button data-nav="home" class="flex items-center gap-2.5 text-ink font-semibold text-[18px] leading-none tracking-[-0.01em] shrink-0" data-i18n-aria="Linguistic Atlas">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="11" cy="11" r="9.3"/><ellipse cx="11" cy="11" rx="4.2" ry="9.3"/><path d="M1.7 11h18.6M3.4 6h15.2M3.4 16h15.2"/></svg>
+        <span>Atlas</span>
+      </button>
+      <nav class="order-last md:order-none basis-full md:basis-auto flex gap-0.5 md:flex-none overflow-x-auto [scrollbar-width:none] -mx-3 md:mx-0" data-i18n-aria="Main">
+        <button data-nav="home" class="nav" data-i18n="Today">Today</button>
+        <button data-nav="paths" class="nav" data-i18n="Paths">Paths</button>
+        <button data-nav="memory" class="nav" data-i18n="Memory">Memory</button>
+        <button data-nav="map" class="nav" data-i18n="Map">Map</button>
+        <button data-nav="library" class="nav" data-i18n="Library">Library</button>
+      </nav>
+      <button id="open-ai-modal" class="chip min-w-0 ml-auto max-w-[70%] md:max-w-[380px]" data-i18n-title="Settings">
+        <span id="tutor-dot" class="dot" style="background: var(--ink3)" aria-hidden="true"></span>
+        <span id="tutor-chip" class="hidden sm:inline t">Tutor</span>
+        <span class="sm:hidden" data-i18n="Settings">Settings</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app-root" class="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-24" tabindex="-1"></main>
+
+  <!-- Configurações: língua da interface, língua do tutor, tema e modelo de IA -->
+  <div id="ai-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background: var(--scrim)">
+    <div class="card max-w-md w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="settings-title" class="h2" data-i18n="Settings">Settings</h2>
+        <button id="close-ai-modal" class="btn quiet sm" data-i18n="Close">Close</button>
+      </div>
+      <div class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ui-lang" class="lbl" data-i18n="Interface language">Interface language</label>
+            <select id="ui-lang" class="field"></select>
+          </div>
+          <div>
+            <label for="support-lang" class="lbl" data-i18n="Tutor's language">Tutor's language</label>
+            <select id="support-lang" class="field"></select>
+          </div>
+        </div>
+        <p class="small muted" data-i18n="The tutor explains and translates in this language.">The tutor explains and translates in this language.</p>
+        <p id="support-note" class="hidden small" style="color: var(--tutor)"></p>
+        <div>
+          <label for="ui-theme" class="lbl" data-i18n="Theme">Theme</label>
+          <select id="ui-theme" class="field"></select>
+        </div>
+        <h3 class="eyebrow pt-4 border-t border-rule" data-i18n="AI model">AI model</h3>
+        <div>
+          <label for="ai-provider" class="lbl" data-i18n="Provider">Provider</label>
+          <select id="ai-provider" class="field"></select>
+        </div>
+        <div>
+          <label for="ai-model" class="lbl" data-i18n="Model">Model</label>
+          <input id="ai-model" type="text" class="field plain" data-i18n-placeholder="e.g. claude-opus-5-5, qwen3.5:9b-q4_K_M" placeholder="e.g. claude-opus-5-5, qwen3.5:9b-q4_K_M" />
+        </div>
+        <p id="ai-note" class="small muted"></p>
+        <p class="small muted"><span data-i18n="API keys and addresses live in">API keys and addresses live in</span> <code class="ref">server/.env</code><span data-i18n=", never in the browser.">, never in the browser.</span></p>
+        <button id="open-welcome" type="button" class="btn quiet sm -ml-2.5" data-i18n="Open the setup assistant">Open the setup assistant</button>
+      </div>
+      <div class="flex justify-end">
+        <button id="save-ai-config" class="btn primary" data-i18n="Save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

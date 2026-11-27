@@ -1,0 +1,83 @@
+# As regras do catálogo nos testes (conftest.py as liga por ATLAS_RULES_FILE): as pastas da
+# mini-biblioteca de conftest.py e os casos de test_probe_rules.py. Os nomes são inventados.
+
+# ---------- Árabe e variedades ----------
+[[rule]]
+path = '^Arabic Collection/(Egyptian|Levantine|Maghrebi)'
+default_category = "curso"
+
+[[rule]]
+path = '^Arabic Collection/Egyptian'
+variety = "Egípcio"
+
+[[rule]]
+path = '^Arabic Collection/Levantine[^/]*/.*iraq'
+variety = "Iraquiano"
+
+[[rule]]
+path = '^Arabic Collection/Levantine'
+variety = "Levantino"
+
+[[rule]]
+path = '^Arabic Collection/Maghrebi[^/]*/.*tunis'
+variety = "Tunisiano"
+
+[[rule]]
+path = '^Arabic Collection/Maghrebi'
+variety = "Magrebino"
+
+[[rule]]
+path = '^Arabic Collection'
+lang = "ara"
+
+# ---------- Servo-croata (BCMS) ----------
+[[rule]]
+path = '^Serbo-Croatian Collection/.*(croat.*serb|serb.*croat)'
+variety = ""
+
+[[rule]]
+path = '^Serbo-Croatian Collection/.*(croat|hrvat)'
+variety = "Croata"
+
+[[rule]]
+path = '^Serbo-Croatian Collection/.*(serb|српс)'
+variety = "Sérvio"
+
+[[rule]]
+path = '^Serbo-Croatian Collection'
+lang = "hbs"
+
+# ---------- Híndi / Urdu, polonês / ucraniano ----------
+[[rule]]
+path = '^Hindi-Urdu Collection/(?!.*hindi).*urdu'
+lang = "urd"
+
+[[rule]]
+path = '^Hindi-Urdu Collection'
+lang = "hin"
+
+[[rule]]
+path = '^Polish and Ukrainian Collection/Ukrainian'
+lang = "ukr"
+
+[[rule]]
+path = '^Polish and Ukrainian Collection'
+lang = "pol"
+
+# ---------- Coleções cujo nome não diz a língua ----------
+[[rule]]
+path = '^Hörspiele(/|$)'
+lang = "deu"
+category = "leitura"
+
+[[rule]]
+path = '^Le polonais pour tous'
+lang = "pol"
+meta_lang = "fra"
+category = "curso"
+
+[[rule]]
+path = '^Курс корейского'
+lang = "kor"
+meta_lang = "rus"
+category = "curso"

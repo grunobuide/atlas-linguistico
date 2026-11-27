@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "atlas-api",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--directory", "server", "atlas", "serve", "--port", "8000"],
+      "port": 8000
+    },
+    {
+      "name": "atlas-api-demo",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--directory", "server", "--env-file", "../data/ldb-demo/demo.env", "atlas", "serve", "--port", "8000"],
+      "port": 8000
+    },
+    {
+      "name": "atlas-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "atlas-linguistico-pessoal", "run", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "atlas-first-run",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--directory", "server", "--env-file", "../data/first-run/first-run.env", "atlas", "start", "--no-browser", "--port", "8010"],
+      "port": 8010
+    },
+    {
+      "name": "docs-page",
+      "runtimeExecutable": "server/.venv/Scripts/python",
+      "runtimeArgs": ["-m", "http.server", "8030", "--bind", "127.0.0.1", "--directory", "docs"],
+      "port": 8030
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Segredos
+.env
+.env.local
+**/.env
+**/.env.local
+
+# Dados locais (catálogo, textos extraídos, sessões) — nunca versionar
+/data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# Sistema
+.DS_Store
+Thumbs.db
