@@ -97,6 +97,37 @@ def test_section_is_the_nearest_term_before_the_form():
     assert relevance.PageTerms(later, prev, terms).section(_spots(later, "rijal")) is None
 
 
+TABLE = (
+    "Examples of inflection in nouns\n"
+    "maktab | (1a) triptote | desk, office | k-t-b | makātib | (3) broken plural diptote\n"
+    "maktabah | (1b) triptote in -ah | library | k-t-b | maktabāt | (8) sound feminine plural\n"
+    "šaǧarah | (1b) triptote in -ah | tree | š-ǧ-r | ʼašǧār | (1a) broken plural triptote\n"
+    + "Filler about nouns. " * 12
+    + "The sound plural adds endings. Even rijāl (broken plural) is common."
+)
+
+
+def test_the_mark_right_after_the_form():
+    """Numa tabela, a classe vem logo depois da forma ("maktabāt | (8) sound feminine plural"), e o
+    termo mais próximo antes dela é o da linha anterior: a seção sozinha deixaria passar o plural
+    regular. A marca do tema, logo depois da forma, vale mais que a seção."""
+    terms = relevance.anchors(SCOPE, ["broken plural"])
+    pt = relevance.PageTerms(TABLE, None, terms)
+
+    def mark(form):
+        return pt.mark(_spots(TABLE, form), relevance.form_keys(form, "", False))
+
+    assert pt.section(_spots(TABLE, "maktabāt")) is None
+    assert mark("maktabāt") == ("contrast", "plural regular", "sound feminine plural")
+    assert "“sound feminine plural”" in relevance.mark_doubt(mark("maktabāt"))
+    assert mark("makātib")[0] == mark("ʼašǧār")[0] == "topic" and relevance.mark_doubt(mark("makātib")) is None
+    assert mark("maktab") is None  # ao lado do singular, a classe dele, sem termo
+    assert mark("abāt") is None  # dentro de outra palavra
+    # entre parênteses: "rijāl (broken plural)", numa passagem sobre o "sound plural"
+    assert pt.section(_spots(TABLE, "rijāl")) == ("plural regular", "sound plural")
+    assert mark("rijāl")[0] == "topic"
+
+
 def test_label_names_the_base_or_a_neighbor():
     assert "forma de base" in relevance.label_doubt("singular feminino", SCOPE)
     assert relevance.label_doubt("singular feminino", SCOPE, paired=True) is None  # o par é o contraste
@@ -231,6 +262,29 @@ def test_check_of_a_topic_built_before(extracted):
     # de novo: o alcance já existe (sem modelo) e nada muda
     r = relevance.run_check(conn, tid, None, llm=model)
     assert model.calls.count(prompts.SCOPE_SCHEMA) == 1 and r["hidden"] == [] and r["doubted"] == 3
+
+
+def test_check_reads_the_mark_in_a_table(extracted):
+    """A conferência de um tema com a página em tabela: sai o plural regular marcado na linha, e
+    fica o plural fracto marcado entre parênteses, mesmo depois de um termo do vizinho."""
+    conn = extracted
+    page = conn.execute("SELECT id, material_id, page FROM pages ORDER BY id LIMIT 1").fetchone()
+    with conn:
+        conn.execute("UPDATE pages SET text = ?, search = ? WHERE id = ?", (TABLE, search_form(TABLE), page["id"]))
+    tid = topics.create_topic(conn, "nor", "plural fracto")
+    with conn:
+        conn.execute("UPDATE topics SET queries = ?, scope = ? WHERE id = ?",
+                     (json.dumps(["broken plural"]), json.dumps(SCOPE), tid))  # fmt: skip
+        for text in ("makātib", "maktabāt", "ʼašǧār", "rijāl"):
+            conn.execute(
+                "INSERT INTO units (topic_id, material_id, page, text, translit, label, evidence, created_at) "
+                "VALUES (?, ?, ?, ?, ?, 'plural fracto', 'text', '2026-01-01')",
+                (tid, page["material_id"], page["page"], text, text),
+            )
+    r = relevance.check_units(conn, tid)
+    assert r["checked"] == 4 and r["doubted"] == 1
+    doubts = {u["text"]: u["doubt"] for u in topics.get_topic(conn, tid)["units"] if u["hidden"]}
+    assert set(doubts) == {"maktabāt"} and "sound feminine plural" in doubts["maktabāt"]
 
 
 def test_api_check(api_env, monkeypatch):

@@ -188,6 +188,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
    | Conferência | O exemplo fica de lado quando |
    | --- | --- |
+   | Marca na página | o termo logo depois da forma, na célula seguinte da tabela ou entre parênteses, nomeia um vizinho (na tabela, "maktabāt" e, ao lado, "(8) sound feminine plural"). Se a marca nomeia o tema ("kutub (broken plural)"), o exemplo fica, e as outras conferências não contam |
    | Seção da página | o termo mais próximo antes da forma nomeia um vizinho, em todas as ocorrências dela. O termo vale no plural e com uma palavra no meio ("sound masculine plural" é "sound plural"). Com um termo do tema logo antes ("broken plurals or sound plurals"), a passagem trata dos dois e o exemplo fica. Numa página sem nenhum dos termos, vale o último da página anterior |
    | Rótulo | o rótulo que o próprio modelo deu ao exemplo nomeia um vizinho ("plural regular"), ou, num exemplo sem forma relacionada, a forma de base ("singular feminino") |
    | Base | a forma, sem forma relacionada, é a forma de base de outro exemplo do tema (o singular listado como exemplo do plural) |
@@ -196,7 +197,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
    ```bash
    uv run --directory server atlas topic check 1
    ```
-   No "Plural fracto" do árabe, a conferência pôs de lado 8 dos 54 exemplos: quatro singulares de um exercício, três plurais regulares de uma seção sobre o "sound plural" e um singular dado como base de outro exemplo. Nenhum plural fracto saiu. Num tema novo de "plural regular e dual", saíram 12 plurais fractos, oito deles rotulados pelo modelo como "plural regular", e nenhum dual ou plural regular. A conferência não acha tudo: um plural regular solto numa lista de exercícios de plural fracto continua lá, assim como plurais fractos que o modelo chamou de regulares numa página que não diz "broken plural". Para isso continua valendo o **Remover**.
+   No "Plural fracto" do árabe, a conferência pôs de lado 8 dos 54 exemplos: quatro singulares de um exercício, três plurais regulares de uma seção sobre o "sound plural" e um singular dado como base de outro exemplo. Nenhum plural fracto saiu. No "Plural fracto" montado só com o Language-DB-V1, as tabelas da Wikipédia trazem a classe ao lado de cada plural, e o termo antes da forma é o da linha anterior: a seção deixava passar os plurais regulares femininos, e a marca pôs de lado os quatro, sem tirar nenhum plural fracto. Num tema novo de "plural regular e dual", saíram 12 plurais fractos, oito deles rotulados pelo modelo como "plural regular", e nenhum dual ou plural regular. A conferência não acha tudo: um plural regular solto numa lista de exercícios de plural fracto continua lá, assim como plurais fractos que o modelo chamou de regulares numa página que não diz "broken plural". Para isso continua valendo o **Remover**.
 
 18. Escuta das lições: na leitura de uma lição, **Achar as linhas na gravação** transcreve as faixas do curso com o Whisper local da escuta (item 10) e procura nelas cada linha dos textos da lição. Não há modelo de linguagem nessa tarefa: o Whisper transcreve e o código alinha. As faixas vêm nesta ordem:
    - primeiro as ligadas à lição, pelo nome do arquivo ou pelas páginas;

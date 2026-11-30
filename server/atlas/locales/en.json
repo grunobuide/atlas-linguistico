@@ -211,6 +211,7 @@
  "Fala": "Speaking",
  "Dizer as formas em voz alta nos exercícios e ler as linhas das lições; conta o que o reconhecedor de fala local entendeu, um indício de pronúncia.": "Saying the forms aloud in the exercises and reading the lessons' lines; what counts is what the local speech recognizer understood, a hint about pronunciation.",
  "na página, a forma vem depois de “{term}”, que trata de {label}": "on the page, the form comes after “{term}”, which deals with {label}",
+ "na página, a forma vem marcada como “{term}”, que é {label}": "on the page, the form is marked “{term}”, which is {label}",
  "o próprio rótulo do exemplo ({label}) diz que ele é outro fenômeno: {other}": "the example's own label ({label}) says it is another phenomenon: {other}",
  "o livro dá essa forma como {what} de {form}": "the book gives this form as the {what} of {form}",
  "Só os temas de exploração têm a conferência dos exemplos": "Only exploration topics have the example check",

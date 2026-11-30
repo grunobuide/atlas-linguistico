@@ -6,6 +6,9 @@ com os termos com que os livros os nomeiam. O código confere cada exemplo, sem 
 
 | Conferência | O exemplo sai quando                                                              |
 | ----------- | --------------------------------------------------------------------------------- |
+| marca       | o termo logo depois da forma, na célula seguinte da tabela ou entre parênteses    |
+|             | (na tabela, "maktabāt" e, ao lado, "(8) sound feminine plural"), nomeia um        |
+|             | fenômeno vizinho; se nomeia o tema, o exemplo fica, e as outras não contam        |
 | seção       | o termo mais próximo antes da forma na página nomeia um fenômeno vizinho, e não o |
 |             | tema, nem há um termo do tema logo antes dele ("broken plurals or sound plurals") |
 |             | — em todas as ocorrências da forma; numa página sem nenhum dos termos, vale o     |
@@ -32,6 +35,9 @@ MAX_CONTRASTS = 3
 MAX_TERMS = 4
 TAIL = 1500  # do fim da página anterior, o trecho em que se procura o termo da seção
 BOTH = 150  # termos do tema e do vizinho a menos disto um do outro: a passagem trata dos dois
+# entre a forma e o termo que a marca: a célula seguinte da tabela, com o número da classe
+# ("maktabāt | (8) sound feminine plural"), ou um parêntese ("kutub (broken plural)")
+MARK_GAP = re.compile(r"\s*(?:\|\s*(?:\(\w{1,3}\)\s*)?|\(\s*)")
 
 
 def _squash(value) -> str:
@@ -194,10 +200,11 @@ class PageTerms:
     """Os termos do tema e dos vizinhos numa página, nos dois espaços de comparação."""
 
     def __init__(self, text: str, prev_text: str | None, terms: list[tuple[str, str, str]]):
-        self.hits, self.prev = {}, {}
+        self.text, self.hits, self.prev = {}, {}, {}
         for space in ("sf", "tf"):
             normalized = [(space_text(t, space), kind, label) for t, kind, label in terms]
-            self.hits[space] = term_hits(space_text(text, space), normalized)
+            self.text[space] = space_text(text, space)
+            self.hits[space] = term_hits(self.text[space], normalized)
             if not self.hits[space]:  # a página não nomeia nada: continua a seção da anterior
                 self.prev[space] = term_hits(space_text((prev_text or "")[-TAIL:], space), normalized)[-2:]
 
@@ -214,6 +221,40 @@ class PageTerms:
                     return None
                 found = found or h
         return (found[3], found[4]) if found else None
+
+    def mark(self, spots: dict[str, list[int]], keys: dict[str, list[str]]) -> tuple[str, str, str] | None:
+        """O termo que a página põe logo depois da forma (ver `MARK_GAP`): (tipo, rótulo, termo como
+        na página). Basta uma ocorrência marcada com o tema; senão, vale a marca de um vizinho."""
+        found = None
+        for space, positions in spots.items():
+            text, hits = self.text[space], self.hits.get(space) or []
+            for pos in positions:
+                if pos and text[pos - 1].isalnum():
+                    continue  # no meio de outra palavra
+                for k in keys.get(space) or []:
+                    if not text.startswith(k, pos):
+                        continue
+                    end = pos + len(k)
+                    h = next((h for h in hits if h[0] >= end), None)
+                    if h and MARK_GAP.fullmatch(text, end, h[0]):
+                        if h[2] == "topic":
+                            return h[2], h[3], text[h[0] : h[1]]
+                        found = found or (h[2], h[3], text[h[0] : h[1]])
+                    break
+        return found
+
+
+def form_keys(text: str, translit: str | None, non_latin: bool) -> dict[str, list[str]]:
+    """A forma como é procurada em cada espaço (as mesmas chaves de `topics._spots`)."""
+    keys: dict[str, list[str]] = {}
+    if text:
+        if non_latin:
+            keys["sf"] = [search_form(text).casefold()]
+        else:
+            keys["tf"] = [translit_fold(text)]
+    if translit:
+        keys.setdefault("tf", []).append(translit_fold(translit))
+    return keys
 
 
 # ---------------------------------------------------------------- as conferências
@@ -243,6 +284,13 @@ def label_doubt(label: str | None, scope: dict, *, paired: bool = False) -> str 
                 return tr("o próprio rótulo do exemplo ({label}) diz que ele é a forma de base: {other}", label=label, other=lab)
             return tr("o próprio rótulo do exemplo ({label}) diz que ele é outro fenômeno: {other}", label=label, other=lab)
     return None
+
+
+def mark_doubt(mark: tuple[str, str, str] | None) -> str | None:
+    if not mark or mark[0] == "topic":
+        return None
+    _, label, term = mark
+    return tr("na página, a forma vem marcada como “{term}”, que é {label}", term=term, label=label)
 
 
 def section_doubt(section: tuple[str, str] | None) -> str | None:
@@ -304,15 +352,21 @@ def check_units(conn: sqlite3.Connection, topic_id: int) -> dict:
 
     open_ = [u for u in units if not u["confirmed"] and (not u["hidden"] or u["doubt"])]
     doubts: dict[int, str | None] = {}
+    marked = set()  # a página marca a forma com o tema: fica
     for u in open_:
         src = u["source"]
         page_sf, page_tf, pt = page(src["material_id"], src["page"])
         _, spots = _spots(u["text"], u.get("translit") or "", page_sf, page_tf, non_latin)
-        doubts[u["id"]] = section_doubt(pt.section(spots)) if spots else None
+        mark = pt.mark(spots, form_keys(u["text"], u.get("translit"), non_latin)) if spots else None
+        if mark and mark[0] == "topic":
+            doubts[u["id"]] = None
+            marked.add(u["id"])
+            continue
+        doubts[u["id"]] = (mark_doubt(mark) or section_doubt(pt.section(spots))) if spots else None
         doubts[u["id"]] = doubts[u["id"]] or label_doubt(u.get("label"), scope, paired=bool(u.get("related")))
     # a base: entre os que ficam e os confirmados (um exemplo posto de lado ainda mostra a base dele)
     for uid, why in base_doubts(units).items():
-        if uid in doubts and not doubts[uid]:
+        if uid in doubts and not doubts[uid] and uid not in marked:
             doubts[uid] = why
 
     hidden, restored = [], 0
