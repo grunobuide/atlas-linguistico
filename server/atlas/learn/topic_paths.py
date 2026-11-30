@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 from ..ai.errors import ProviderError
 from ..catalog.queries import _lang_info
-from . import memory, prompts, support
+from . import memory, prompts, relevance, support
 from .topics import (
     JsonFn, Progress, clean_queries, create_topic, language, list_topics, list_units, meta_languages,
     prompt_label, search_hits, useful_page,
@@ -150,7 +150,7 @@ def grammar_chapters(conn: sqlite3.Connection, lang: str) -> list[dict]:
                 continue
             seen.add((b["id"], title.casefold()))
             out.append(
-                {"material_id": b["id"], "book": b["title"], "title": title, "level": r["level"], "rank": rank,
+                {"material_id": b["id"], "book": b["title"], "origin": b["origin"], "title": title, "level": r["level"], "rank": rank,
                  "page": r["page_start"], "label": r["label"] or str(r["page_start"]), "stems": _stems(title)}
             )  # fmt: skip
     return out
@@ -197,16 +197,19 @@ def chapter_for(chapters: list[dict], queries: list[str]) -> dict | None:
                 best, best_key = c, key
     if not best:
         return None
-    return {k: best[k] for k in ("material_id", "book", "title", "page", "label")}
+    return {k: best[k] for k in ("material_id", "book", "origin", "title", "page", "label")}
 
 
 def book_pages(conn: sqlite3.Connection, lang: str, queries: list[str]) -> tuple[int, int]:
-    """Páginas de conteúdo (e livros) em que os termos aparecem."""
+    """Páginas de conteúdo (e livros) em que os termos aparecem. Um termo de uma palavra na escrita
+    da língua só conta nos livros que explicam nela (ver `relevance.form_term`)."""
+    script = language(lang)["script"]
     keys = {
         (r["material_id"], r["page"])
         for q in queries
         for r in search_hits(conn, lang, q, limit=200)
         if useful_page(r["text"])
+        and (not relevance.form_term(q, script) or relevance.explains_in_own_language(r["meta_lang"], r["category"], lang))
     }
     return len(keys), len({m for m, _ in keys})
 

@@ -132,7 +132,7 @@ def test_passages_for_the_tutor(topic):
     assert ps and ps[0]["title"] == "Norwegian Step by Step" and "Gizonak" in ps[0]["text"]
     assert ps[0]["page"] == u["Gizonak"]["source"]["page"]
     assert len({p["page"] for p in ps}) == len(ps) <= 3
-    assert set(sources.public(ps)[0]) == {"material_id", "title", "page", "label"}
+    assert set(sources.public(ps)[0]) == {"material_id", "title", "origin", "page", "label"}
     assert sources._terms("Por que o plural de كتاب é كتب?", "Arab") == ["plural", "كتاب", "كتب"]
 
 

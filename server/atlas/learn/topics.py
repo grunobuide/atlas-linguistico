@@ -139,8 +139,8 @@ def list_topics(conn: sqlite3.Connection, lang: str | None = None, *, lessons: b
     rows = conn.execute(
         f"""SELECT t.*,
               (SELECT COUNT(*) FROM units u WHERE u.topic_id = t.id AND u.hidden = 0) AS units,
-              (SELECT COUNT(DISTINCT material_id) FROM topic_pages tp
-                 WHERE tp.topic_id = t.id AND tp.units > 0) AS books,
+              (SELECT COUNT(DISTINCT u.material_id) FROM units u
+                 WHERE u.topic_id = t.id AND u.hidden = 0) AS books,
               (SELECT COUNT(*) FROM attempts a WHERE a.topic_id = t.id) AS attempts,
               (SELECT MAX(created_at) FROM attempts a WHERE a.topic_id = t.id) AS practiced_at
             FROM topics t {where} ORDER BY COALESCE(practiced_at, t.updated_at) DESC""",
@@ -155,10 +155,13 @@ def get_topic(conn: sqlite3.Connection, topic_id: int) -> dict | None:
         return None
     t = support.localize_topic(conn, _topic(row))
     t["units"] = list_units(conn, topic_id, include_hidden=True)
+    # `units`: os exemplos à vista de cada livro (sem os postos de lado pela conferência ou removidos)
     t["sources"] = [
         dict(r)
         for r in conn.execute(
-            """SELECT tp.material_id, m.title, m.origin, COUNT(*) AS pages, SUM(tp.units) AS units,
+            """SELECT tp.material_id, m.title, m.origin, COUNT(*) AS pages,
+                      (SELECT COUNT(*) FROM units u
+                         WHERE u.topic_id = tp.topic_id AND u.material_id = tp.material_id AND u.hidden = 0) AS units,
                       GROUP_CONCAT(tp.page) AS page_list, SUM(tp.error IS NOT NULL) AS errors
                FROM topic_pages tp JOIN materials m ON m.id = tp.material_id
                WHERE tp.topic_id = ? GROUP BY tp.material_id ORDER BY units DESC, m.title""",
@@ -379,7 +382,7 @@ def search_hits(
         return []
     try:
         return conn.execute(
-            f"""SELECT p.material_id, p.page, p.text, m.script_coverage
+            f"""SELECT p.material_id, p.page, p.text, m.script_coverage, m.meta_lang, m.category
                FROM pages_fts JOIN pages p ON p.id = pages_fts.rowid
                JOIN materials m ON m.id = p.material_id
                WHERE pages_fts MATCH ? AND m.lang = ? AND m.duplicate_of IS NULL
@@ -418,8 +421,16 @@ def select_pages(
     Cada termo de busca entra na busca exata (FTS) e, se a língua tem índice de vetores, na
     semântica; o pedido do estudante, como ele escreveu (em português), entra só na semântica.
     Com `corpus`, só as páginas de frases do Language-DB-V1, pela busca exata das formas.
+
+    Um termo de uma palavra na escrita da língua (`relevance.form_term`) só busca nos livros que
+    explicam na própria língua: num livro em inglês, "أفعال" acharia formas, não o fenômeno.
     """
     script = language(lang)["script"]
+    forms = set() if corpus else {q for q in queries if relevance.form_term(q, script)}
+
+    def heard(q: str, r: sqlite3.Row) -> bool:
+        return q not in forms or relevance.explains_in_own_language(r["meta_lang"], r["category"], lang)
+
     done = {
         (r[0], r[1])
         for r in conn.execute(
@@ -440,7 +451,7 @@ def select_pages(
         via.setdefault(key, set()).add(how)
 
     for q in queries:
-        for rank, r in enumerate(search_hits(conn, lang, q, corpus=corpus)):
+        for rank, r in enumerate([r for r in search_hits(conn, lang, q, corpus=corpus) if heard(q, r)]):
             add(rank, r, "exact")
 
     if not corpus and vectors.available(conn, lang):
@@ -449,12 +460,12 @@ def select_pages(
         for q in asked:
             for rank, h in enumerate(vectors.find(conn, lang, q, limit=SEMANTIC_DEPTH)):
                 r = conn.execute(
-                    """SELECT p.material_id, p.page, p.text, m.script_coverage FROM pages p
+                    """SELECT p.material_id, p.page, p.text, m.script_coverage, m.meta_lang, m.category FROM pages p
                        JOIN materials m ON m.id = p.material_id
                        WHERE p.material_id = ? AND p.page = ? AND m.duplicate_of IS NULL AND p.text IS NOT NULL""",
                     (h["material_id"], h["page"]),
                 ).fetchone()
-                if r:
+                if r and heard(q, r):
                     add(rank, r, "semantic")
 
     # primeiro a variedade (até PER_BOOK por livro); se faltar página — língua nova com uma
@@ -537,6 +548,8 @@ def _spots(
 
 
 NEAR = 300  # forma e forma relacionada devem aparecer juntas na página (em caracteres)
+# uma raiz escrita com hífens ("d-n-w", "ʼ-r-ḍ", "ك-ت-ب") não é uma forma: não serve de forma relacionada
+_ROOT = re.compile(r"\S{1,2}(?:[-‐–]\S{1,2}){1,4}")
 
 
 def _near(a: dict[str, list[int]], b: dict[str, list[int]]) -> bool:
@@ -596,6 +609,8 @@ def ground_units(
         rtext, rtranslit = _form_pair(rel, script)
         rlabel = _squash(rel.get("label"))
         related, inverted = None, False
+        if any(_ROOT.fullmatch(f) for f in (rtext, rtranslit) if f):
+            rtext = rtranslit = ""
         if (rtext or rtranslit) and unit_key(rtext, rtranslit) != unit_key(text, translit):
             rev, rspots = _spots(rtext, rtranslit, page_sf, page_tf, non_latin)
             if rev and _near(spots, rspots):
@@ -731,14 +746,20 @@ def build_discovery(conn: sqlite3.Connection, topic_id: int, llm: JsonFn, model_
     # com pares suficientes (singular → plural), a descoberta usa só eles: o contraste é o dado
     units = (paired if len(paired) >= 6 else units)[:30]
     by_id = {u["id"]: u for u in units}
-    # trechos das páginas mais produtivas: a síntese se apoia no que os livros dizem
+    # trechos das páginas com mais exemplos à vista: a síntese se apoia no que os livros dizem (e
+    # não numa página cujos exemplos a conferência pôs de lado)
     excerpts = [
         (r["title"], r["page"], r["text"][:EXCERPT_CHARS])
         for r in conn.execute(
-            """SELECT m.title, tp.page, p.text FROM topic_pages tp
-               JOIN pages p ON p.material_id = tp.material_id AND p.page = tp.page
-               JOIN materials m ON m.id = tp.material_id
-               WHERE tp.topic_id = ? AND tp.units > 0 ORDER BY tp.units DESC LIMIT 2""",
+            """SELECT title, page, text FROM (
+                 SELECT m.title, tp.page, p.text,
+                        (SELECT COUNT(*) FROM units u WHERE u.topic_id = tp.topic_id AND u.material_id = tp.material_id
+                           AND u.page = tp.page AND u.hidden = 0) AS n
+                 FROM topic_pages tp
+                 JOIN pages p ON p.material_id = tp.material_id AND p.page = tp.page
+                 JOIN materials m ON m.id = tp.material_id
+                 WHERE tp.topic_id = ?)
+               WHERE n > 0 ORDER BY n DESC LIMIT 2""",
             (topic_id,),
         )
     ]

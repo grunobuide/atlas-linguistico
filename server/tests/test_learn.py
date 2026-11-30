@@ -52,6 +52,18 @@ def test_ground_drops_related_forms_far_from_the_example():
     assert kept[0]["related"] is None  # بَابٌ está na página, mas longe de طُرُقٌ
 
 
+def test_ground_drops_a_root_given_as_the_related_form():
+    """Numa tabela com a coluna da raiz, o modelo deu "d-n-w" como singular: uma raiz não é uma forma."""
+    page = "elative | d-n-w | nearer, nearest | ʼadnā | (6) invariable | ʼadānin | (4) broken plural defective in -in"
+    raw = [_unit("ʼadānin", "ʼadānin", related={"label": "singular", "text": "d-n-w", "translit": "d-n-w"}),
+           _unit("ʼadānin", "ʼadānin", related={"label": "singular", "text": "ʼadnā", "translit": "ʼadnā"})]  # fmt: skip
+    kept = topics.ground_units(raw, page, "Arab", set(), "Plural fracto")
+    assert kept[0]["text"] == "ʼadānin" and kept[0]["related"] is None
+    assert kept[1]["related"]["text"] == "ʼadnā"
+    assert all(topics._ROOT.fullmatch(r) for r in ("d-n-w", "ʼ-r-ḍ", "ك-ت-ب", "ṭ-l-b"))
+    assert not any(topics._ROOT.fullmatch(w) for w in ("al-kitāb", "e-post", "ʼadnā"))
+
+
 def test_ground_undoes_inverted_pairs():
     raw = [
         _unit("بَابٌ", "ba¯bun", label="singular", gloss="porta.PL", translation="portas",

@@ -287,6 +287,75 @@ def test_check_reads_the_mark_in_a_table(extracted):
     assert set(doubts) == {"maktabāt"} and "sound feminine plural" in doubts["maktabāt"]
 
 
+FILLER = " Filler about the grammar of the language." * 8
+EN_VERBS = "The sound plural is not a verb form. Form XI of the verb, اِفْعَالَّ ifʿālla, gives احمارّ 'turn red'." + FILLER
+AR_PLURALS = "من أوزان جمع التكسير للقلة وزن أفعال، مثل أقلام وأبواب." + " نص عن قواعد اللغة." * 20
+
+
+def _book(conn, title: str, meta_lang: str | None, text: str, category: str = "gramatica") -> int:
+    with conn:
+        mid = conn.execute(
+            "INSERT INTO materials (key, title, collection, rel_dir, lang, meta_lang, category, kind, format, "
+            "file_count, size, download, status, seen_scan, updated_at, pages, text_pages) "
+            "VALUES (?, ?, 'x', 'x', 'ara', ?, ?, 'document', 'pdf', 1, 1, 'complete', 'ready', 1, "
+            "'2026-01-01', 1, 1)",
+            (f"ara/{title}", title, meta_lang, category),
+        ).lastrowid
+        conn.execute("INSERT INTO pages (material_id, page, text, search, source) VALUES (?, 1, ?, ?, 'text')",
+                     (mid, text, search_form(text)))  # fmt: skip
+    return mid
+
+
+def test_a_one_word_term_in_the_script_of_the_language_is_a_form(conn):
+    """Sem as vogais, "أفعال" (o padrão afʿāl de um plural) é também o اِفْعَالَّ de uma tabela de
+    verbos. Num livro que explica em inglês, o termo é uma forma: não busca páginas nem diz de que
+    seção é o exemplo. Num livro escrito em árabe, continua sendo o nome do padrão."""
+    assert relevance.form_term("أفعال", "Arab")
+    assert not relevance.form_term("جمع التكسير", "Arab") and not relevance.form_term("broken plural", "Arab")
+    assert not relevance.form_term("inversjon", "Latn")  # na escrita latina, a escrita não separa as línguas
+
+    english = _book(conn, "Arabic verbs", "eng", EN_VERBS)
+    arabic = _book(conn, "النحو", "ara", AR_PLURALS)
+    tid = topics.create_topic(conn, "ara", "plural fracto")
+    assert {p.material_id for p in topics.select_pages(conn, tid, "ara", ["أفعال"], 10)} == {arabic}
+    assert {p.material_id for p in topics.select_pages(conn, tid, "ara", ["sound plural"], 10)} == {english}
+
+    # na página em inglês, o termo mais próximo antes do verbo é "sound plural", não "أفعال"
+    with conn:
+        conn.execute("UPDATE topics SET queries = ?, scope = ? WHERE id = ?",
+                     (json.dumps(["أفعال"]), json.dumps(SCOPE), tid))  # fmt: skip
+        conn.execute(
+            "INSERT INTO units (topic_id, material_id, page, text, label, evidence, created_at) "
+            "VALUES (?, ?, 1, 'احمارّ', 'plural fracto', 'text', '2026-01-01')",
+            (tid, english),
+        )
+    assert relevance.check_units(conn, tid)["doubted"] == 1
+    assert "sound plural" in topics.get_topic(conn, tid)["units"][0]["doubt"]
+
+
+def test_a_page_that_names_nothing(conn):
+    """A busca pelo significado achou, para "irregular plural", uma tabela de verbos que não fala de
+    plural: o exemplo dela sai. Numa página de frases do corpus, os exemplos vêm da busca das
+    próprias formas, e a página não precisa nomear o tema."""
+    verbs = _book(conn, "Arabic verbs", "eng", "Form III of doubled verbs: فالَّ fālla, passive فُولَّ fūlla." + FILLER)
+    plurals = _book(conn, "Arabic nouns", "eng", "The broken plural changes the stem: كتب kutub." + FILLER)
+    sentences = _book(conn, "Tatoeba", None, "هذه كتب جديدة." + " جملة أخرى." * 40, category="corpus")
+    tid = topics.create_topic(conn, "ara", "plural fracto")
+    with conn:
+        conn.execute("UPDATE topics SET queries = ?, scope = ? WHERE id = ?",
+                     (json.dumps(["broken plural"]), json.dumps(SCOPE), tid))  # fmt: skip
+        for mid, text in ((verbs, "فُولَّ"), (plurals, "كتب"), (sentences, "كتب")):
+            conn.execute(
+                "INSERT INTO units (topic_id, material_id, page, text, label, evidence, created_at) "
+                "VALUES (?, ?, 1, ?, 'plural fracto', 'text', '2026-01-01')",
+                (tid, mid, text),
+            )
+    assert relevance.check_units(conn, tid)["doubted"] == 1
+    doubts = {u["source"]["material_id"]: u["doubt"] for u in topics.get_topic(conn, tid)["units"]}
+    assert doubts[plurals] is None and doubts[sentences] is None
+    assert doubts[verbs] == "a página não nomeia o tema nem um fenômeno vizinho"
+
+
 def test_api_check(api_env, monkeypatch):
     from atlas.ai import providers
     from atlas.api import app

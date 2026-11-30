@@ -300,7 +300,7 @@ function stepRow(x, current) {
     ${x.why ? `<p class="small ink2">${escapeHtml(x.why)}</p>` : ''}
     <p class="small muted flex flex-wrap gap-x-3">${meta.map((m) => `<span>${m}</span>`).join('')}${
       ch
-        ? `<button type="button" data-l="chapter" data-material="${ch.material_id}" data-page="${ch.page}" class="chip" title="${escapeHtml(ch.book)}">${ICON.lock}<span class="t">${escapeHtml(ch.title)} · ${t('p. {page}', { page: escapeHtml(ch.label) })}</span>${ICON.ext}</button>`
+        ? `<button type="button" data-l="chapter" data-material="${ch.material_id}" data-page="${ch.page}" class="chip" title="${escapeHtml(ch.book)}">${ch.origin === 'ldb' ? ICON.db : ICON.lock}<span class="t">${escapeHtml(ch.title)} · ${t('p. {page}', { page: escapeHtml(ch.label) })}</span>${ICON.ext}</button>`
         : ''
     }</p>
     ${stepActions(x)}

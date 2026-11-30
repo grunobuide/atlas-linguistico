@@ -715,7 +715,7 @@ function render() {
                   <h2 id="sa-h" class="h3">${t('Set aside by the check')} <span class="muted font-normal">· ${doubted.length}</span></h2>
                   <button data-act="toggle-doubted" class="link small" aria-expanded="${view.showDoubted}">${view.showDoubted ? t('Hide') : t('Show')}</button>
                 </div>
-                <p class="small ink2 prose-w">${t('The check found these under a neighbouring phenomenon on the page. They are not used in practice unless you say they belong to the topic.')}</p>
+                <p class="small ink2 prose-w">${t('The page does not show these as part of the topic: each one says why. They are not used in practice unless you say they belong to the topic.')}</p>
                 ${view.showDoubted ? `<ul class="border-b border-rule">${doubted.map((u) => unitRow(u, dir, true)).join('')}</ul>` : ''}
               </section>`
             : ''

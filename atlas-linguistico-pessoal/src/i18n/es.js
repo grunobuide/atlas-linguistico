@@ -732,7 +732,7 @@ export default {
   "The forms were found on the cited page by the code (verified); glosses, translations and notes come from the tutor.": "El código encontró las formas en la página citada (verificadas); glosas, traducciones y notas vienen del tutor.",
   "Set aside by the check": "Apartados por la verificación",
   "Show": "Mostrar",
-  "The check found these under a neighbouring phenomenon on the page. They are not used in practice unless you say they belong to the topic.": "La verificación los encontró bajo un fenómeno vecino en la página. No entran en la práctica, salvo que digas que son del tema.",
+  "The page does not show these as part of the topic: each one says why. They are not used in practice unless you say they belong to the topic.": "La página no los muestra como parte del tema: cada uno dice por qué. No entran en la práctica, salvo que digas que son del tema.",
   "Reason": "Motivo",
   "Removed by you": "Quitado por ti",
   "Tutor · not verified": "Tutor · no verificado",

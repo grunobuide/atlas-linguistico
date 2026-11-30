@@ -16,6 +16,9 @@ com os termos com que os livros os nomeiam. O código confere cada exemplo, sem 
 | rótulo      | o rótulo que o próprio modelo deu ao exemplo nomeia a forma de base ou um         |
 |             | fenômeno vizinho, e não a forma do tema ("singular", "plural regular")            |
 | base        | a forma, sem forma relacionada, é a forma de base de outro exemplo do tema        |
+| nome        | nem a página nem o fim da anterior nomeiam o tema ou um vizinho (a busca pelo     |
+|             | significado achou uma tabela de verbos para "irregular plural"); não vale num     |
+|             | corpus de frases, onde os exemplos vêm da busca das próprias formas               |
 
 Um exemplo posto de lado fica oculto, com o motivo (`units.doubt`); se o estudante o restaura, ele
 fica confirmado e as conferências seguintes não mexem mais nele. O exemplo ocultado à mão também
@@ -28,7 +31,7 @@ import json
 import re
 import sqlite3
 
-from ..content.text import SCRIPT_RANGES, search_form, translit_fold
+from ..content.text import SCRIPT_RANGES, script_letters, search_form, translit_fold
 from ..i18n import tr
 
 MAX_CONTRASTS = 3
@@ -48,6 +51,19 @@ def _fold(term: str) -> str:
     from .planner import _norm  # importação tardia: o planejador importa os temas
 
     return " ".join(_norm(search_form(term)).split())
+
+
+def form_term(term: str, script: str) -> bool:
+    """Um termo de uma palavra só, na escrita da língua estudada (não latina), é uma forma dela, e
+    não o nome de um fenômeno. Sem as vogais, ainda casa com outras formas: "أفعال" (o padrão
+    afʿāl de um plural) é também o اِفْعَالَّ (ifʿālla) de uma tabela de verbos."""
+    return script in SCRIPT_RANGES and len(term.split()) == 1 and script_letters(term, script) > 0
+
+
+def explains_in_own_language(meta_lang: str | None, category: str | None, lang: str) -> bool:
+    """O livro explica na própria língua estudada (ou não se sabe em qual, e não é um corpus de
+    frases): nele, um termo na escrita da língua pode ser o nome de um fenômeno."""
+    return meta_lang == lang or (meta_lang is None and category != "corpus")
 
 
 def _within(small: str, big: str) -> bool:
@@ -207,6 +223,11 @@ class PageTerms:
             self.hits[space] = term_hits(self.text[space], normalized)
             if not self.hits[space]:  # a página não nomeia nada: continua a seção da anterior
                 self.prev[space] = term_hits(space_text((prev_text or "")[-TAIL:], space), normalized)[-2:]
+        self.judged = bool(terms)
+
+    def names_something(self) -> bool:
+        """A página (ou o fim da anterior) nomeia o tema ou um vizinho? Sem termos, não há como dizer."""
+        return not self.judged or any(self.hits[s] or self.prev.get(s) for s in self.hits)
 
     def section(self, spots: dict[str, list[int]]) -> tuple[str, str] | None:
         """Se a forma aparece só depois de termos de vizinhos: (rótulo, termo como na página)."""
@@ -293,6 +314,12 @@ def mark_doubt(mark: tuple[str, str, str] | None) -> str | None:
     return tr("na página, a forma vem marcada como “{term}”, que é {label}", term=term, label=label)
 
 
+def unnamed_doubt(pt: PageTerms, corpus: bool) -> str | None:
+    if corpus or pt.names_something():
+        return None
+    return tr("a página não nomeia o tema nem um fenômeno vizinho")
+
+
 def section_doubt(section: tuple[str, str] | None) -> str | None:
     if not section:
         return None
@@ -330,10 +357,14 @@ def check_units(conn: sqlite3.Connection, topic_id: int) -> dict:
     scope = load_scope(t["scope"]) if t else None
     if not scope or t["kind"] == "lesson":
         return {"checked": 0, "doubted": 0, "restored": 0, "hidden": []}
-    non_latin = language(t["lang"])["script"] in SCRIPT_RANGES
+    script = language(t["lang"])["script"]
+    non_latin = script in SCRIPT_RANGES
     terms = anchors(scope, json.loads(t["queries"]))
+    # num livro que explica em outra língua, um termo de uma palavra na escrita da língua é uma
+    # forma dela: não diz de que seção é o exemplo
+    named = [x for x in terms if not form_term(x[0], script)]
     units = list_units(conn, topic_id, include_hidden=True)
-    pages: dict[tuple[int, int], tuple[str, str, PageTerms]] = {}
+    pages: dict[tuple[int, int], tuple[str, str, PageTerms, bool]] = {}
 
     def page(material_id: int, n: int):
         key = (material_id, n)
@@ -344,9 +375,12 @@ def check_units(conn: sqlite3.Connection, topic_id: int) -> dict:
                     "SELECT page, text FROM pages WHERE material_id = ? AND page IN (?, ?)", (material_id, n - 1, n)
                 )
             }
+            m = conn.execute("SELECT meta_lang, category FROM materials WHERE id = ?", (material_id,)).fetchone()
+            own = m is not None and explains_in_own_language(m["meta_lang"], m["category"], t["lang"])
             text = rows.get(n) or ""
             pages[key] = (
-                search_form(text).casefold(), translit_fold(text), PageTerms(text, rows.get(n - 1), terms)
+                search_form(text).casefold(), translit_fold(text), PageTerms(text, rows.get(n - 1), terms if own else named),
+                m is not None and m["category"] == "corpus",
             )  # fmt: skip
         return pages[key]
 
@@ -355,7 +389,7 @@ def check_units(conn: sqlite3.Connection, topic_id: int) -> dict:
     marked = set()  # a página marca a forma com o tema: fica
     for u in open_:
         src = u["source"]
-        page_sf, page_tf, pt = page(src["material_id"], src["page"])
+        page_sf, page_tf, pt, corpus = page(src["material_id"], src["page"])
         _, spots = _spots(u["text"], u.get("translit") or "", page_sf, page_tf, non_latin)
         mark = pt.mark(spots, form_keys(u["text"], u.get("translit"), non_latin)) if spots else None
         if mark and mark[0] == "topic":
@@ -364,6 +398,7 @@ def check_units(conn: sqlite3.Connection, topic_id: int) -> dict:
             continue
         doubts[u["id"]] = (mark_doubt(mark) or section_doubt(pt.section(spots))) if spots else None
         doubts[u["id"]] = doubts[u["id"]] or label_doubt(u.get("label"), scope, paired=bool(u.get("related")))
+        doubts[u["id"]] = doubts[u["id"]] or unnamed_doubt(pt, corpus)
     # a base: entre os que ficam e os confirmados (um exemplo posto de lado ainda mostra a base dele)
     for uid, why in base_doubts(units).items():
         if uid in doubts and not doubts[uid] and uid not in marked:

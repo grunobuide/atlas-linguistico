@@ -82,10 +82,14 @@ def passages(
         if src["material_id"] and keys & {search_form(u["text"]).casefold(), search_form(rel).casefold()}:
             score[(src["material_id"], src["page"])] += 3
 
-    # 2. termos da pergunta nos livros do tema
-    books = [r[0] for r in conn.execute(
-        "SELECT DISTINCT material_id FROM topic_pages WHERE topic_id = ? AND units > 0", (topic_id,)
-    )]  # fmt: skip
+    # 2. termos da pergunta nos livros do tema (os que deram exemplos à vista: não os que a
+    # conferência pôs de lado inteiros)
+    shown = conn.execute(
+        "SELECT material_id, page, COUNT(*) AS units FROM units WHERE topic_id = ? AND hidden = 0 "
+        "AND material_id IS NOT NULL GROUP BY material_id, page",
+        (topic_id,),
+    ).fetchall()
+    books = sorted({r["material_id"] for r in shown})
     terms = _terms(question, script)
     needles += terms
     if books and terms:
@@ -107,12 +111,9 @@ def passages(
         for rank, h in enumerate(vectors.find(conn, t["lang"], question, limit=10, materials=set(books))):
             score[(h["material_id"], h["page"])] += 2 / (rank + 3)
 
-    # 3. as páginas mais produtivas do tema
-    rows = conn.execute(
-        "SELECT material_id, page, units FROM topic_pages WHERE topic_id = ? AND units > 0", (topic_id,)
-    ).fetchall()
-    top = max((r["units"] for r in rows), default=1)
-    for r in rows:
+    # 3. as páginas com mais exemplos à vista
+    top = max((r["units"] for r in shown), default=1)
+    for r in shown:
         score[(r["material_id"], r["page"])] += 0.5 * r["units"] / top
 
     out: list[dict] = []
@@ -121,7 +122,7 @@ def passages(
         if per_book[material_id] >= PER_BOOK:
             continue
         r = conn.execute(
-            """SELECT p.text, p.label, m.title FROM pages p JOIN materials m ON m.id = p.material_id
+            """SELECT p.text, p.label, m.title, m.origin FROM pages p JOIN materials m ON m.id = p.material_id
                WHERE p.material_id = ? AND p.page = ?""",
             (material_id, page),
         ).fetchone()
@@ -132,6 +133,7 @@ def passages(
             {
                 "material_id": material_id,
                 "title": r["title"],
+                "origin": r["origin"],
                 "page": page,
                 "label": r["label"],
                 "text": _excerpt(r["text"], needles),
@@ -148,4 +150,4 @@ def cite(p: dict) -> str:
 
 def public(ps: list[dict]) -> list[dict]:
     """As fontes como vão para a interface (sem o texto)."""
-    return [{k: p[k] for k in ("material_id", "title", "page", "label")} for p in ps]
+    return [{k: p.get(k) for k in ("material_id", "title", "origin", "page", "label")} for p in ps]

@@ -168,6 +168,9 @@ def test_ask_the_books_semantic(conn, semantic_on):
     with conn:
         conn.execute("INSERT INTO topic_pages (topic_id, material_id, page, units) VALUES (?, ?, 4, 3)", (tid, mid))
         conn.execute("INSERT INTO topic_pages (topic_id, material_id, page, units) VALUES (?, ?, 1, 0)", (tid, mid))
+        for text in ("Spis!", "Les!", "Skriv!"):  # os exemplos à vista da página 4
+            conn.execute("INSERT INTO units (topic_id, material_id, page, text, evidence, created_at) "
+                         "VALUES (?, ?, 4, ?, 'text', '2026-01-01')", (tid, mid, text))  # fmt: skip
     question = "como se forma a voz passiva?"
     pages = [p["page"] for p in sources.passages(conn, tid, question=question, semantic=True)]
     assert sorted(pages) == [2, 4]  # a página que responde entra, ao lado da que deu exemplos ao tema

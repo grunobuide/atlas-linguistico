@@ -11,7 +11,7 @@ A video of 2 to 3 minutes showing one real session. It uses **only the open coll
    uv run --directory server --env-file ../data/video/video.env atlas start --port 8020
    ```
    The setup assistant then opens. Skip "Your books", and build the open collection.
-2. **Interface in English.** Use a tutor that answers quickly. The recommended local model works, but a cloud model gives better glosses and keeps the video short. Whatever you use, say it on screen.
+2. **Interface in English.** Use a tutor that answers quickly. The recommended local model works, but a cloud model gives better glosses, writes hints that do not give the answer away, and keeps the video short. Whatever you use, say it on screen.
 3. **Build the topic beforehand** (for example "broken plural" in Arabic) and look at its examples. If one is wrong, set it aside with the button, or build the topic again. Do not cut a bad example out in editing: the video should show what the app really does.
 4. Use a browser window at 1440 × 900 with no bookmarks bar and no other tabs, and record in the light theme. Hide notifications.
 
@@ -20,7 +20,7 @@ A video of 2 to 3 minutes showing one real session. It uses **only the open coll
 | Time | Screen | What happens | Narration (or caption) |
 | --- | --- | --- | --- |
 | 0:00–0:12 | Today | The sentence "I have 10 min for Arabic and I want to explore" is filled in. A suggestion appears with its reason. | "Atlas is a study environment for people who like to know why a language works the way it does." |
-| 0:12–0:35 | Topic "Broken plural" | Scroll through the tutor's summary (◇) and the verified examples (■). Click a source chip and the reader opens on the Wikipedia page, with the licence. | "The tutor proposes. Atlas keeps an example only if it is on the page, and it shows you where it came from." |
+| 0:12–0:35 | Topic "Broken plural" | Scroll through the tutor's summary (◇) and the verified examples (■). Click an example's page chip ("p. 2"): the reader opens on the Wikipedia article, with the licence. (The chip beside it, with the source and licence, opens the original in a new tab.) | "The tutor proposes. Atlas keeps an example only if it is on the page, and it shows you where it came from." |
 | 0:35–1:30 | Investigation | Answer the first steps for real: describe what changes between singular and plural, write a hypothesis, then make a prediction about a new form. Open one hint. | "You look at the data, write your own rule and test it. Hints are there when you ask, and they are counted." |
 | 1:30–1:55 | Closing | Show "You formulated", with a quote from the answer, and "Presented, not yet formulated by you". Correct one item. | "At the end you get a record of what *you* said, not a score." |
 | 1:55–2:15 | Memory | Show the evidence table and the state of the topic ("practised with help"). | "Memory is made of evidence: demonstrated means three examples right on the first try, without hints." |
