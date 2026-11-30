@@ -13,6 +13,7 @@ Linguists learn a language by collecting examples, guessing the rule and testing
 Atlas is a local, open-source study environment built around that loop. You pick a phenomenon (say, the Arabic broken plural, or verb-second word order in Norwegian), and a tutor walks you through the data Socratically. The rule of the project is that the model proposes and the code checks:
 
 - An example is kept only if its form is found on a source page. It cites the source: a page of your own book, or an item of an open collection with its author and licence. It also tries to set aside examples of a neighbouring phenomenon (a sound plural on a broken-plural page), and says why. It doesn't catch everything yet, and that's one of the places I'd most like help.
+- When you predict new forms, the code checks them against the source, not the model. A hint that contains a form you are asked to predict is dropped before you see it.
 - Glosses, translations and summaries from the model are always marked as unverified.
 - "Memory" is a list of evidence from your own answers (presented → practised with help → demonstrated → remembered after an interval), with FSRS for review. It has no points or streaks.
 

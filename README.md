@@ -42,7 +42,7 @@ Each example cites the item it came from, for example "Language-DB-V1 · Tatoeba
 You need [git](https://git-scm.com) and [uv](https://docs.astral.sh/uv/getting-started/installation/); uv installs Python by itself. You do not need Node.js or a graphics card.
 
 ```bash
-git clone <repository-url> atlas && cd atlas
+git clone https://github.com/grunobuide/atlas-linguistico.git atlas && cd atlas
 uv run --directory server atlas start
 ```
 
