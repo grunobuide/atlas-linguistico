@@ -97,6 +97,8 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
    A investigação vive no servidor: cada pista aberta, resposta e retorno do tutor é gravado na hora (a resposta antes mesmo de o tutor ser consultado, e o rascunho ainda não enviado fica no navegador). Recarregar, fechar a aba ou clicar em **Pausar** não perde nada; a página do tema passa a mostrar **Retomar a investigação · etapa N de M** e **Recomeçar**, e a Home, **Continuar**. Há uma investigação aberta por tema; encerrar uma sem nenhuma resposta a descarta.
 
+   As pistas são do tutor, mas o código as confere antes de a investigação começar: no teste, você vê as formas de base e prevê as do livro, e uma pista que traz uma dessas formas ("o plural de yawm é ʼayyām") sai, em qualquer etapa. A conferência é a mesma da previsão: se a pista, escrita como resposta, contaria como acerto, ela entregaria a resposta.
+
 8. Ouça as gravações dos cursos. As faixas ficam onde estão, soltas ou dentro dos `.rar`/`.zip` que acompanham os livros. O Atlas as lista com o `tar.exe` do Windows (bsdtar, que lê RAR e ZIP) e extrai cada faixa só quando ela é tocada, para `data/audio`; APE e WMA são convertidos com o ffmpeg. Cada página é ligada às faixas por uma de duas bases, mostradas ao estudante:
 
    | Base | Quando |

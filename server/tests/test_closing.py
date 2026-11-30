@@ -182,6 +182,25 @@ def test_close_without_synthesis_and_failures(topic):
     assert s["summary"] is None and s["error"] is None
 
 
+def test_a_hint_does_not_give_the_prediction_away(topic):
+    conn, tid, u = topic
+    act = conn.execute("SELECT id, content FROM activities WHERE topic_id = ?", (tid,)).fetchone()
+    content = json.loads(act["content"])
+    content["steps"][0]["hints"] = ["Olhe o verbo.", "Com verbo transitivo, emakumea vira “gizonak”."]
+    content["steps"][1]["hints"] = ["A forma de base é katua.", "O livro traz: Txakurrak."]
+    # com previsão (pares absolutivo → ergativo), sai a pista que traz uma forma a prever, em
+    # qualquer etapa; a que cita a forma de base fica
+    content["steps"][1]["unit_ids"] = [u["Gizonak"]["id"], u["Txakurrak"]["id"]]
+    with conn:
+        conn.execute("UPDATE activities SET content = ? WHERE id = ?", (json.dumps(content), act["id"]))
+    s = sessions.start(conn, tid, session_id="h1")
+    assert [st["hints"] for st in s["activity"][:2]] == [["Olhe o verbo."], ["A forma de base é katua."]]
+    # a pista que sai não conta: uma só para abrir
+    for _ in range(2):
+        sessions.open_hint(conn, "h1")
+    assert sessions.get_session(conn, "h1")["hints"] == 1
+
+
 def test_predictions_checked_against_book(topic):
     conn, tid, u = topic
     # etapa de teste com pares (absolutivo → ergativo): o estudante prevê as formas do livro

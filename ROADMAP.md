@@ -94,7 +94,7 @@ O assistente da primeira vez tem cinco passos: a língua da interface, as língu
   - as contagens (livros e exemplos do tema, fontes, trechos da descoberta) e as páginas do tutor somavam também os exemplos postos de lado: um livro cujos exemplos saíram todos continuava nas fontes. Agora contam só os exemplos à vista;
   - os chips de capítulo e de fonte do tutor mostravam o cadeado mesmo para o Language-DB-V1: agora mostram o ícone da base aberta.
 
-  Ficam para o modelo: o 9B ainda junta pares fracos ("dunan" com "ʼadnā") e entrega a resposta nas dicas e no resumo. Para gravar, o modelo da nuvem recomendado no roteiro.
+  Uma das pistas do 9B trazia a forma que o teste pedia para prever ("ʼayyām"). As pistas agora são conferidas ao começar a investigação: sai a que traz uma forma a prever, com a mesma conferência da previsão (guia, item 7). Nos cinco temas com investigação nos dois bancos, nenhuma das 20 pistas sairia. Ficam para o modelo: o 9B ainda junta pares fracos ("dunan" com "ʼadnā") e adianta a regra no resumo do tema. Para gravar, o modelo da nuvem recomendado no roteiro.
 
 ### 21. Mapa de conhecimento (concluída)
 

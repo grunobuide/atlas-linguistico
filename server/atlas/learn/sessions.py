@@ -24,7 +24,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 
 from ..ai.prompts import Datum, TutorRequest
-from . import closing, lessons, memory, paths, support
+from . import closing, exercises, lessons, memory, paths, support
 from .topics import get_topic, language, list_units, prompt_name
 from ..i18n import N_, tr, trn
 from .support import support_label
@@ -131,7 +131,27 @@ def _activity(topic: dict, support: str) -> dict | None:
         return None
     hidden = {u["id"] for u in topic["units"] if u["hidden"]}
     steps = [st | {"unit_ids": [i for i in st.get("unit_ids") or [] if i not in hidden]} for st in disc["steps"]]
-    return disc | {"steps": steps}
+    return disc | {"steps": _hints_without_answers(steps, topic["units"], topic["lang"])}
+
+
+def _hints_without_answers(steps: list[dict], units: list[dict], lang: str) -> list[dict]:
+    """Uma pista não entrega a previsão: no teste, o estudante vê as formas relacionadas e prevê
+    as do livro, e a pista que traz uma dessas formas ("o plural de yawm é ʼayyām") sai, em
+    qualquer etapa. A conferência é a mesma da resposta (closing.py): se a pista, dada como
+    resposta, contaria como previsão certa, ela entrega a resposta."""
+    by_id = {u["id"]: u for u in units}
+    answers = []
+    for st in steps:
+        shown = [by_id[i] for i in st.get("unit_ids") or [] if i in by_id]
+        if st.get("kind") == "test" and shown and all((u["related"] or {}).get("text") for u in shown):
+            answers += shown
+    if not answers:
+        return steps
+    return [
+        st | {"hints": [h for h in st["hints"] if not any(exercises.heard_matches(h, u, lang) for u in answers)]}
+        if st.get("hints") else st
+        for st in steps
+    ]
 
 
 def _datum_text(u: dict) -> str:
