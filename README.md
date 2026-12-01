@@ -1,5 +1,7 @@
 # Atlas Linguístico
 
+[![Tests](https://github.com/grunobuide/atlas-linguistico/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/grunobuide/atlas-linguistico/actions/workflows/tests.yml)
+
 **Learn languages the way a linguist does.** Atlas is a local, open-source study environment. You investigate a phenomenon of the language, such as the Arabic broken plural or Norwegian verb-second word order, using examples from real texts. An AI tutor guides the investigation like a Socratic teacher. Every example it shows has been checked word for word against the page it came from.
 
 ![A topic in Atlas: the tutor's summary, the verified examples with their sources, and the student's evidence](docs/img/topic.png)
