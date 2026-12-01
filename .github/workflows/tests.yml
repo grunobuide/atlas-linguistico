@@ -36,10 +36,15 @@ jobs:
           python-version: ${{ matrix.python }}
           enable-cache: true
           cache-dependency-glob: server/uv.lock
+      # course audio inside .zip/.rar is read with bsdtar, and clips are cut with ffmpeg (README):
+      # Windows and macOS bring bsdtar as tar; Linux needs both, as a user there would
+      - name: Audio tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libarchive-tools ffmpeg
       - name: Install
         run: uv sync --directory server --locked
       - name: Test
-        run: uv run --directory server pytest -q
+        run: uv run --directory server pytest -q -rs
 
   interface:
     name: Interface translations
