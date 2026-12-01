@@ -19,6 +19,11 @@ com os termos com que os livros os nomeiam. O código confere cada exemplo, sem 
 | nome        | nem a página nem o fim da anterior nomeiam o tema ou um vizinho (a busca pelo     |
 |             | significado achou uma tabela de verbos para "irregular plural"); não vale num     |
 |             | corpus de frases, onde os exemplos vêm da busca das próprias formas               |
+| adiante     | a forma vem antes de tudo o que a página nomeia, e longe do primeiro termo, sem   |
+|             | termo no fim da página anterior: os compostos do fim de uma seção ("Smør brød")   |
+|             | numa página que só depois passa à ordem das palavras ("the V2 rule")              |
+| solta       | o tema é de frases (a maior parte dos exemplos tem três palavras ou mais), e o    |
+|             | exemplo é uma palavra só ("spiser", tirada de uma frase do corpus)                |
 
 Um exemplo posto de lado fica oculto, com o motivo (`units.doubt`); se o estudante o restaura, ele
 fica confirmado e as conferências seguintes não mexem mais nele. O exemplo ocultado à mão também
@@ -38,6 +43,11 @@ MAX_CONTRASTS = 3
 MAX_TERMS = 4
 TAIL = 1500  # do fim da página anterior, o trecho em que se procura o termo da seção
 BOTH = 150  # termos do tema e do vizinho a menos disto um do outro: a passagem trata dos dois
+# a forma que vem antes de tudo o que a página nomeia: até aqui do primeiro termo, ainda é a mesma
+# passagem ("Hun sang utrolig høyt. ... The adverb ... the V2 rule"); mais longe, é outra seção
+AHEAD = 600
+# um tema de frases: a maior parte dos exemplos tem `PHRASE` palavras ou mais
+SENTENCES, PHRASE = 0.6, 3
 # entre a forma e o termo que a marca: a célula seguinte da tabela, com o número da classe
 # ("maktabāt | (8) sound feminine plural"), ou um parêntese ("kutub (broken plural)")
 MARK_GAP = re.compile(r"\s*(?:\|\s*(?:\(\w{1,3}\)\s*)?|\(\s*)")
@@ -216,13 +226,16 @@ class PageTerms:
     """Os termos do tema e dos vizinhos numa página, nos dois espaços de comparação."""
 
     def __init__(self, text: str, prev_text: str | None, terms: list[tuple[str, str, str]]):
-        self.text, self.hits, self.prev = {}, {}, {}
+        self.text, self.hits, self.tail, self.prev = {}, {}, {}, {}
         for space in ("sf", "tf"):
             normalized = [(space_text(t, space), kind, label) for t, kind, label in terms]
             self.text[space] = space_text(text, space)
             self.hits[space] = term_hits(self.text[space], normalized)
-            if not self.hits[space]:  # a página não nomeia nada: continua a seção da anterior
-                self.prev[space] = term_hits(space_text((prev_text or "")[-TAIL:], space), normalized)[-2:]
+            self.tail[space] = term_hits(space_text((prev_text or "")[-TAIL:], space), normalized)[-2:]
+            # a página não nomeia nada: continua a seção da anterior (se nomeia, uma seção nova pode
+            # começar antes do primeiro termo, com um título que não usa os termos)
+            if not self.hits[space]:
+                self.prev[space] = self.tail[space]
         self.judged = bool(terms)
 
     def names_something(self) -> bool:
@@ -242,6 +255,20 @@ class PageTerms:
                     return None
                 found = found or h
         return (found[3], found[4]) if found else None
+
+    def ahead(self, spots: dict[str, list[int]]) -> str | None:
+        """Se a forma vem só antes de tudo o que a página nomeia, a `AHEAD` ou mais do primeiro termo,
+        e o fim da página anterior não nomeia nada: o primeiro termo, como na página."""
+        found = None
+        for space, positions in spots.items():
+            hits = self.hits.get(space) or []
+            if not hits or self.tail.get(space):
+                return None
+            for pos in positions:
+                if hits[0][0] - pos < AHEAD:
+                    return None
+                found = found or hits[0]
+        return found[4] if found else None
 
     def mark(self, spots: dict[str, list[int]], keys: dict[str, list[str]]) -> tuple[str, str, str] | None:
         """O termo que a página põe logo depois da forma (ver `MARK_GAP`): (tipo, rótulo, termo como
@@ -327,6 +354,24 @@ def section_doubt(section: tuple[str, str] | None) -> str | None:
     return tr("na página, a forma vem depois de “{term}”, que trata de {label}", term=term, label=label)
 
 
+def ahead_doubt(term: str | None) -> str | None:
+    if not term:
+        return None
+    return tr("na página, a forma vem numa seção anterior, longe de “{term}”, o primeiro termo que a página nomeia", term=term)
+
+
+def sentence_topic(units: list[dict]) -> bool:
+    """A maior parte dos exemplos do tema tem `PHRASE` palavras ou mais (o tema é de frases)?"""
+    long = sum(1 for u in units if len((u.get("text") or "").split()) >= PHRASE)
+    return bool(units) and long >= SENTENCES * len(units)
+
+
+def lone_doubt(text: str, sentences: bool) -> str | None:
+    if not sentences or len(text.split()) > 1:
+        return None
+    return tr("o tema é de frases, e o exemplo é uma palavra só")
+
+
 def base_doubts(units: list[dict]) -> dict[int, str]:
     """Formas sem forma relacionada que o livro dá como base de outro exemplo do tema."""
     from .topics import unit_key
@@ -399,10 +444,18 @@ def check_units(conn: sqlite3.Connection, topic_id: int) -> dict:
         doubts[u["id"]] = (mark_doubt(mark) or section_doubt(pt.section(spots))) if spots else None
         doubts[u["id"]] = doubts[u["id"]] or label_doubt(u.get("label"), scope, paired=bool(u.get("related")))
         doubts[u["id"]] = doubts[u["id"]] or unnamed_doubt(pt, corpus)
+        doubts[u["id"]] = doubts[u["id"]] or (ahead_doubt(pt.ahead(spots)) if spots else None)
     # a base: entre os que ficam e os confirmados (um exemplo posto de lado ainda mostra a base dele)
     for uid, why in base_doubts(units).items():
         if uid in doubts and not doubts[uid] and uid not in marked:
             doubts[uid] = why
+    # a palavra solta: o tema é de frases entre os exemplos que passam nas outras conferências (os
+    # ocultados à mão não contam; as palavras soltas contam, e a conta não muda depois que saem)
+    kept = [u for u in units if (u["confirmed"] or not u["hidden"] or u["doubt"]) and not doubts.get(u["id"])]
+    sentences = sentence_topic(kept)
+    for u in open_:
+        if not doubts[u["id"]] and u["id"] not in marked:
+            doubts[u["id"]] = lone_doubt(u["text"], sentences)
 
     hidden, restored = [], 0
     with conn:

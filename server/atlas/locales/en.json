@@ -213,6 +213,8 @@
  "na página, a forma vem depois de “{term}”, que trata de {label}": "on the page, the form comes after “{term}”, which deals with {label}",
  "na página, a forma vem marcada como “{term}”, que é {label}": "on the page, the form is marked “{term}”, which is {label}",
  "a página não nomeia o tema nem um fenômeno vizinho": "the page names neither the topic nor a neighbouring phenomenon",
+ "na página, a forma vem numa seção anterior, longe de “{term}”, o primeiro termo que a página nomeia": "on the page, the form comes in an earlier section, far from “{term}”, the first term the page names",
+ "o tema é de frases, e o exemplo é uma palavra só": "the topic is about sentences, and the example is a single word",
  "o próprio rótulo do exemplo ({label}) diz que ele é outro fenômeno: {other}": "the example's own label ({label}) says it is another phenomenon: {other}",
  "o livro dá essa forma como {what} de {form}": "the book gives this form as the {what} of {form}",
  "Só os temas de exploração têm a conferência dos exemplos": "Only exploration topics have the example check",

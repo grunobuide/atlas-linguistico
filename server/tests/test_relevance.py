@@ -292,18 +292,34 @@ EN_VERBS = "The sound plural is not a verb form. Form XI of the verb, اِفْع
 AR_PLURALS = "من أوزان جمع التكسير للقلة وزن أفعال، مثل أقلام وأبواب." + " نص عن قواعد اللغة." * 20
 
 
-def _book(conn, title: str, meta_lang: str | None, text: str, category: str = "gramatica") -> int:
+def _book(conn, title: str, meta_lang: str | None, text: str | list[str], category: str = "gramatica",
+          lang: str = "ara") -> int:  # fmt: skip
+    pages = [text] if isinstance(text, str) else text
     with conn:
         mid = conn.execute(
             "INSERT INTO materials (key, title, collection, rel_dir, lang, meta_lang, category, kind, format, "
             "file_count, size, download, status, seen_scan, updated_at, pages, text_pages) "
-            "VALUES (?, ?, 'x', 'x', 'ara', ?, ?, 'document', 'pdf', 1, 1, 'complete', 'ready', 1, "
-            "'2026-01-01', 1, 1)",
-            (f"ara/{title}", title, meta_lang, category),
+            "VALUES (?, ?, 'x', 'x', ?, ?, ?, 'document', 'pdf', 1, 1, 'complete', 'ready', 1, "
+            "'2026-01-01', ?, ?)",
+            (f"{lang}/{title}", title, lang, meta_lang, category, len(pages), len(pages)),
         ).lastrowid
-        conn.execute("INSERT INTO pages (material_id, page, text, search, source) VALUES (?, 1, ?, ?, 'text')",
-                     (mid, text, search_form(text)))  # fmt: skip
+        for n, page in enumerate(pages, 1):
+            conn.execute("INSERT INTO pages (material_id, page, text, search, source) VALUES (?, ?, ?, ?, 'text')",
+                         (mid, n, page, search_form(page)))  # fmt: skip
     return mid
+
+
+def _examples(conn, tid: int, scope: dict, queries: list[str], examples: list[tuple[int, int, str]]) -> None:
+    """(material, página, forma) de cada exemplo do tema."""
+    with conn:
+        conn.execute("UPDATE topics SET queries = ?, scope = ? WHERE id = ?",
+                     (json.dumps(queries), json.dumps(scope), tid))  # fmt: skip
+        for mid, page, text in examples:
+            conn.execute(
+                "INSERT INTO units (topic_id, material_id, page, text, label, evidence, created_at) "
+                "VALUES (?, ?, ?, ?, 'oração', 'text', '2026-01-01')",
+                (tid, mid, page, text),
+            )
 
 
 def test_a_one_word_term_in_the_script_of_the_language_is_a_form(conn):
@@ -354,6 +370,66 @@ def test_a_page_that_names_nothing(conn):
     doubts = {u["source"]["material_id"]: u["doubt"] for u in topics.get_topic(conn, tid)["units"]}
     assert doubts[plurals] is None and doubts[sentences] is None
     assert doubts[verbs] == "a página não nomeia o tema nem um fenômeno vizinho"
+
+
+V2 = {
+    "form_label": "oração com o verbo em segunda posição",
+    "base_label": "",
+    "contrasts": [{"label": "verbo no fim da subordinada", "terms": ["final verb position"]}],
+}
+
+
+def test_a_form_from_an_earlier_section(conn):
+    """Os compostos do fim de uma seção ("Smør brød", separado por engano) vêm no alto de uma página
+    que só bem depois passa à ordem das palavras: saem. Ficam a frase logo antes do termo (a mesma
+    passagem), a do alto de uma página cuja anterior termina no tema (a seção continua) e a que
+    abre uma seção nova numa página que nomeia o tema, depois de uma anterior que termina num
+    vizinho (a página nomeia algo: o fim da anterior não diz de que seção ela é)."""
+    far = FILLER * 2
+    assert len(far) > relevance.AHEAD
+    norwegian = _book(conn, "Norwegian", "eng", [
+        "Compound words are written together." + FILLER,
+        "Smør brød ('Smear bread') instead of Smørbrød ('Sandwich')." + far + "\nWord order\nThe V2 rule: Jeg spiser fisk i dag.",
+        "Hun sang høyt." + far + " Again the V2 rule.",
+    ], lang="nor")  # fmt: skip
+    clauses = _book(conn, "Clauses", "eng", [
+        "Subordinate clauses keep the final verb position." + FILLER,
+        "Main clauses\nI dag spiser jeg fisk.\nThe finite verb comes second: the V2 rule." + FILLER,
+    ], lang="nor")  # fmt: skip
+    tid = topics.create_topic(conn, "nor", "verbo em segunda posição")
+    _examples(conn, tid, V2, ["V2 rule"], [
+        (norwegian, 2, "Smør brød"), (norwegian, 2, "Jeg spiser fisk i dag"), (norwegian, 3, "Hun sang høyt"),
+        (clauses, 2, "I dag spiser jeg fisk"),
+    ])  # fmt: skip
+    assert relevance.check_units(conn, tid)["doubted"] == 1
+    doubts = {u["text"]: u["doubt"] for u in topics.get_topic(conn, tid)["units"]}
+    assert doubts.pop("Smør brød") == (
+        "na página, a forma vem numa seção anterior, longe de “v2 rule”, o primeiro termo que a página nomeia"
+    )
+    assert set(doubts.values()) == {None}
+
+
+def test_a_lone_word_in_a_topic_of_sentences(conn):
+    """Num tema de frases, a palavra que o modelo tirou de uma frase do corpus ("spiser") sai; a
+    conferência seguinte a deixa de lado (a palavra conta na proporção). Num tema de palavras, como
+    o do plural, a palavra só é o exemplo de sempre."""
+    corpus = _book(conn, "Tatoeba", None, "Jeg spiser fisk i dag. I dag spiser jeg fisk. Hun sang høyt.",
+                   category="corpus", lang="nor")  # fmt: skip
+    tid = topics.create_topic(conn, "nor", "verbo em segunda posição")
+    _examples(conn, tid, V2, ["V2 rule"], [
+        (corpus, 1, "Jeg spiser fisk i dag"), (corpus, 1, "I dag spiser jeg fisk"), (corpus, 1, "Hun sang høyt"),
+        (corpus, 1, "spiser"),
+    ])  # fmt: skip
+    for _ in range(2):
+        relevance.check_units(conn, tid)
+        doubts = {u["text"]: u["doubt"] for u in topics.get_topic(conn, tid)["units"]}
+        assert doubts.pop("spiser") == "o tema é de frases, e o exemplo é uma palavra só"
+        assert set(doubts.values()) == {None}
+
+    plurals = _book(conn, "Arabic corpus", None, "هذه كتب وأقلام جديدة.", category="corpus")
+    words = topics.create_topic(conn, "ara", "plural fracto")
+    _examples(conn, words, SCOPE, ["broken plural"], [(plurals, 1, "كتب"), (plurals, 1, "أقلام"), (plurals, 1, "كتب جديدة")])
+    assert relevance.check_units(conn, words)["doubted"] == 0
 
 
 def test_api_check(api_env, monkeypatch):

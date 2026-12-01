@@ -213,6 +213,8 @@
  "na página, a forma vem depois de “{term}”, que trata de {label}": "en la página, la forma viene después de «{term}», que trata de {label}",
  "na página, a forma vem marcada como “{term}”, que é {label}": "en la página, la forma viene marcada como «{term}», que es {label}",
  "a página não nomeia o tema nem um fenômeno vizinho": "la página no nombra el tema ni un fenómeno vecino",
+ "na página, a forma vem numa seção anterior, longe de “{term}”, o primeiro termo que a página nomeia": "en la página, la forma viene en una sección anterior, lejos de «{term}», el primer término que nombra la página",
+ "o tema é de frases, e o exemplo é uma palavra só": "el tema es de oraciones, y el ejemplo es una sola palabra",
  "o próprio rótulo do exemplo ({label}) diz que ele é outro fenômeno: {other}": "la propia etiqueta del ejemplo ({label}) dice que es otro fenómeno: {other}",
  "o livro dá essa forma como {what} de {form}": "el libro da esta forma como {what} de {form}",
  "Só os temas de exploração têm a conferência dos exemplos": "Solo los temas de exploración tienen la verificación de los ejemplos",
