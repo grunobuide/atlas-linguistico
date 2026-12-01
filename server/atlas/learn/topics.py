@@ -103,9 +103,21 @@ UNIT_SELECT = """SELECT u.*, m.title AS book, m.origin AS book_origin, p.label A
     LEFT JOIN ldb_sources s ON s.id = i.source"""
 
 
+def counterpart(text: str | None, related: str | None) -> bool:
+    """A forma relacionada é a contraparte da forma, e não um pedaço dela nem a frase de onde ela
+    saiu: as duas têm o mesmo tamanho, com uma palavra a mais ou a menos no máximo (kitāb → kutub;
+    "Jeg spiser fisk i dag" → "I dag spiser jeg fisk"; um artigo, um auxiliar). O par serve para
+    prever uma forma a partir da outra (o teste da investigação, o exercício de transformar), e
+    ninguém prevê "I dag spiser jeg fisk" a partir de "I dag", nem "Ruf mich morgen an" a partir
+    de "anrufen"."""
+    return abs(len((text or "").split()) - len((related or "").split())) <= 1
+
+
 def unit_dict(row: sqlite3.Row) -> dict:
     d = dict(row)
-    d["related"] = json.loads(d["related"]) if d["related"] else None
+    rel = json.loads(d["related"]) if d["related"] else None
+    # o par guardado fica no banco; só não vale como par (ver `counterpart`)
+    d["related"] = rel if rel and counterpart(d["text"], rel.get("text")) else None
     d["features"] = json.loads(d["features"])
     d["hidden"] = bool(d["hidden"])
     d["confirmed"] = bool(d["confirmed"])

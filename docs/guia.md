@@ -187,7 +187,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
    - um termo que o modelo pôs na busca do tema e também entre os vizinhos é do vizinho e sai da busca ("broken plural" num tema de plural regular traria as páginas do plural fracto). Um termo já conferido nos livros, como os de um passo de percurso, fica;
    - um termo de uma só palavra na escrita da língua ("أفعال") é uma forma, não o nome de um fenômeno: busca páginas e nomeia o tema só nos livros que explicam na própria língua. Num livro em inglês, "أفعال" acha uma tabela de verbos, não o plural fracto.
 
-   Uma raiz escrita com hífens ("d-n-w", "k-t-b") não é uma forma e não entra como forma relacionada de um exemplo.
+   Uma raiz escrita com hífens ("d-n-w", "k-t-b") não é uma forma e não entra como forma relacionada de um exemplo. A forma relacionada também precisa ser a contraparte da forma, do mesmo tamanho, com uma palavra a mais ou a menos no máximo (*kitāb* → *kutub*; "Jeg spiser fisk i dag" → "I dag spiser jeg fisk"). Um pedaço da frase ("I dag spiser jeg fisk" ← "I dag"), um pronome solto ou a frase de onde a palavra saiu ("anrufen" ← "Ruf mich morgen an") não vale como par: ninguém prevê uma forma a partir disso. Sem o par, o teste da investigação pede uma verificação, e a prática não tem o exercício de transformar para esse exemplo. O par proposto fica guardado. No tema de verbo em segunda posição montado só com o Language-DB-V1, 27 dos 43 pares eram desse tipo; nos temas montados com livros, 26 de 74, todos num tema de ordem das palavras do alemão, e nenhum par de palavras do árabe ou do russo saiu.
 
    Depois de ler as páginas e antes de montar a investigação, o código põe de lado cada exemplo:
 

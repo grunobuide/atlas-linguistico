@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import random
 
 import pytest
 from fastapi.testclient import TestClient
 
 from atlas.ai.errors import ProviderError
-from atlas.learn import closing, exercises, memory, profile, sessions
+from atlas.learn import closing, exercises, memory, profile, sessions, topics
 from tests.test_learn import FakeModel, extracted  # noqa: F401  (fixture)
 from tests.test_memory import topic  # noqa: F401  (fixture)
 
@@ -199,6 +200,36 @@ def test_a_hint_does_not_give_the_prediction_away(topic):
     for _ in range(2):
         sessions.open_hint(conn, "h1")
     assert sessions.get_session(conn, "h1")["hints"] == 1
+
+
+def test_a_piece_of_the_sentence_is_not_its_pair():
+    assert topics.counterpart("kutub", "kitāb") and topics.counterpart("bābu l-bayti", "bāb")
+    assert topics.counterpart("I dag spiser jeg fisk", "Jeg spiser fisk i dag")
+    assert not topics.counterpart("I dag spiser jeg fisk", "I dag")
+    assert not topics.counterpart("Wo sind meine Schuhe", "Wo")
+    assert not topics.counterpart("anrufen", "Ruf mich morgen an")
+
+
+def test_a_fragment_pair_is_not_predicted_nor_practised(topic):
+    conn, tid, u = topic
+    gid, tid_k = u["Gizonak"]["id"], u["Txakurrak"]["id"]
+    # o modelo deu, como forma relacionada da frase, o sujeito dela
+    with conn:
+        conn.execute("UPDATE units SET text = ?, related = ? WHERE id = ?",
+                     ("Gizonak ogia jan du", json.dumps({"label": "sujeito", "text": "Gizonak", "translit": ""}), gid))
+    units = {x["id"]: x for x in topics.list_units(conn, tid)}
+    assert units[gid]["related"] is None and units[tid_k]["related"]["text"] == "katua"  # o par de palavras fica
+    # a prática não pede a frase a partir do sujeito
+    transform = exercises._topic_items(conn, tid, random.Random(0))["transform"]
+    assert gid not in {x["unit_id"] for x in transform} and tid_k in {x["unit_id"] for x in transform}
+    # e, na investigação, a etapa com a frase vira verificação: nada é conferido como previsão
+    act = conn.execute("SELECT id, content FROM activities WHERE topic_id = ?", (tid,)).fetchone()
+    content = json.loads(act["content"])
+    content["steps"][1]["unit_ids"] = [gid, tid_k]
+    with conn:
+        conn.execute("UPDATE activities SET content = ? WHERE id = ?", (json.dumps(content), act["id"]))
+    s = _close(conn, tid, "f1", [{"step": 0, "answer": "x"}, {"step": 1, "answer": "gizonak ogia jan du, txakurrak"}])
+    assert s["steps"][1]["checked"] is None
 
 
 def test_predictions_checked_against_book(topic):
