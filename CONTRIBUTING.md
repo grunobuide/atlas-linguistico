@@ -13,6 +13,7 @@ Please never attach material from your own library (pages, scans, recordings) to
 - **Server:** `server/`, Python 3.11+, FastAPI and SQLite. Run the tests with `uv run --directory server pytest`. Test fixtures use invented collection and book names, and `server/tests/rules.toml` holds the catalogue rules for them.
 - **Interface:** `atlas-linguistico-pessoal/`, plain ES modules with Tailwind. Every visible phrase goes through `t()` or `tn()`, with an English message id. Add the Portuguese and Spanish translations to `src/i18n/pt.js` and `src/i18n/es.js`, then run `npm run i18n` to check them.
 - **Server messages** use Portuguese message ids, with translations in `server/atlas/locales/en.json` and `es.json`. The tests check that every message has a translation.
+- **Checks on GitHub:** every pull request runs the server tests on Linux, macOS and Windows (and on Python 3.11, the oldest supported), plus the translation check (`.github/workflows/tests.yml`). The tests need no model, no library and no network.
 - **The principle that matters most:** the model proposes and the code checks. A feature that shows the student something from a model must either check it against a source or mark it as the tutor's.
 - Comments and the detailed guide are in Portuguese for now. English is welcome in new code.
 
