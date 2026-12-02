@@ -43,17 +43,36 @@ FPS = 30
 FAST = 1.2  # quanto dura no vídeo uma espera pelo tutor
 TOPIC = "Broken Plural"
 
-# o texto de cada cena (a narração do roteiro, em legenda)
+# as legendas, na ordem do vídeo: cada uma entra com a ação que explica (a narração do roteiro)
 CAPTIONS = {
-    "today": "Isogloss is a study environment for people who like to know why a language works the way it does.",
-    "topic": "The tutor proposes. Isogloss keeps an example only if it is on the page, and it shows you where it came from.",
-    "investigate": "You look at the data, write your own rule and test it.",
-    "hint": "Hints are there when you ask, and they are counted.",
-    "closing": "At the end you get a record of what you said, not a score.",
-    "correct": "If the tutor got something wrong, you correct it, and it remembers.",
-    "memory": "Memory is made of evidence: demonstrated means three examples right on the first try, without hints.",
-    "library": "It starts with an open collection. Your own books, if you add them, never leave your computer.",
-    "terminal": "Open source, one command. Link in the description.",
+    "plan": "Tell Isogloss how much time you have today and what you feel like doing.",
+    "suggest": "It suggests what to study next, and tells you why.",
+    "topic": "Open a topic: Arabic broken plurals, built from real grammar sources.",
+    "summary": "The AI tutor writes the summary, and it is clearly labeled as unverified.",
+    "examples": "Below it, only verified examples: each one was found on a real source page.",
+    "source": "One click opens the original page, right in the app.",
+    "credits": "Every source is credited with its authors and license, so you always know where an example comes from.",
+    "investigate": "Now the fun part. Instead of memorizing a rule, you discover it in real data.",
+    "describe": "Compare singulars and plurals, and describe the pattern in your own words.",
+    "hypothesis": "No multiple choice: you write your own hypothesis, the way a linguist would.",
+    "feedback": "The AI tutor reads your hypothesis and responds to your reasoning, not just the answer.",
+    "hint": "Stuck? Ask for a hint. It’s there when you need it, and your record notes that you used it.",
+    "predict": "Then put your rule to the test: predict the plurals of words you haven’t seen yet.",
+    "checked": "Your predictions are checked against the book itself, not against the AI’s opinion.",
+    "verdict": "The book confirms one prediction and corrects the other.",
+    "closing": "At the end, no score: a record of what you actually figured out.",
+    "formulated": "First: the rules you worked out yourself, quoted from your answers.",
+    "presented": "Then: what the tutor showed you that you haven’t put into words yet.",
+    "correct": "Spot a mistake by the tutor? Correct it right there.",
+    "remember": "Your correction is saved, and the tutor takes it into account in your next sessions on this topic.",
+    "memory": "Memory shows what you really know, topic by topic, backed by your own answers.",
+    "aided": "This topic is “practiced with help”: worked on, but not yet on your own.",
+    "demonstrated": "To reach “demonstrated”, you need three examples right on the first try, without a hint.",
+    "library": "Isogloss comes with a free, openly licensed collection: Wikipedia, Tatoeba and Universal Dependencies.",
+    "books": "Want more? Add your own books. Your library stays on your computer.",
+    "install": "Free and open source. Get the code, then start it with a single command.",
+    "platforms": "It runs on Windows, macOS and Linux, with a local model or the cloud model you choose.",
+    "cta": "Try it free. The link is in the description.",
 }
 
 # as respostas do estudante, para a investigação preparada no tema (etapas: observar, testar)
@@ -112,13 +131,15 @@ FONTS = (
 TITLE_HTML = f"""<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>
   body {{ margin: 0; height: 100vh; display: grid; place-items: center; background: #f7f5f0; color: #15191d; font-family: Inter, sans-serif; }}
   main {{ text-align: center; }}
-  h1 {{ font: 500 76px/1 'Noto Serif', serif; margin: 0 0 22px; letter-spacing: -.01em; }}
-  p {{ margin: 0; font-size: 24px; color: #4a5056; }}
-  .small {{ margin-top: 14px; font-size: 16px; color: #7a8086; }}
+  h1 {{ font: 500 80px/1 'Noto Serif', serif; margin: 0 0 24px; letter-spacing: -.01em; }}
+  p {{ margin: 0; font-size: 28px; font-weight: 500; color: #15191d; }}
+  .sub {{ margin-top: 16px; font-size: 20px; font-weight: 400; color: #4a5056; }}
+  .small {{ margin-top: 30px; font-size: 15px; font-weight: 500; color: #0f6260; letter-spacing: .08em; text-transform: uppercase; }}
 </style></head><body><main>
   <h1>Isogloss</h1>
   <p>Learn languages the way a linguist does.</p>
-  <p class="small">A local, open-source study environment. Arabic broken plurals, with the local model.</p>
+  <p class="sub">Work out the rules yourself from real examples, with an AI tutor that shows its sources.</p>
+  <p class="small">Free · Open source · Runs on your computer</p>
 </main></body></html>"""
 
 TERMINAL_HTML = f"""<!doctype html><html><head><meta charset="utf-8">{FONTS}<style>
@@ -130,13 +151,19 @@ TERMINAL_HTML = f"""<!doctype html><html><head><meta charset="utf-8">{FONTS}<sty
   .p {{ color: #7fc8c2; }} .o {{ color: #aab1b7; }}
   .end {{ position: fixed; inset: 0; display: grid; place-items: center; background: #f7f5f0; opacity: 0; transition: opacity .8s; }}
   .end.on {{ opacity: 1; }}
-  .end h1 {{ font: 500 64px/1 'Noto Serif', serif; margin: 0 0 20px; color: #15191d; text-align: center; }}
-  .end p {{ margin: 0; text-align: center; font-size: 26px; color: #0f6260; font-family: 'IBM Plex Mono', monospace; }}
-  .end .small {{ margin-top: 14px; font: 16px Inter, sans-serif; color: #7a8086; }}
+  .end h1 {{ font: 500 68px/1 'Noto Serif', serif; margin: 0 0 18px; color: #15191d; text-align: center; }}
+  .end p {{ margin: 0; text-align: center; }}
+  .end .tag {{ font: 500 24px Inter, sans-serif; color: #15191d; }}
+  .end .url {{ display: inline-block; margin: 30px 0 34px; padding: 14px 26px; border-radius: 10px; background: #0f6260;
+    color: #fff; font: 500 26px 'IBM Plex Mono', monospace; }}
+  .end .small {{ font: 16px/1.6 Inter, sans-serif; color: #7a8086; }}
 </style></head><body>
   <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre id="out"></pre></div>
-  <div class="end" id="end"><div><h1>Isogloss</h1><p>github.com/grunobuide/isogloss</p>
-    <p class="small">Free software · AGPL-3.0 · Language-DB-V1: Wikipedia, Tatoeba, Universal Dependencies</p></div></div>
+  <div class="end" id="end"><div><h1>Isogloss</h1><p class="tag">Learn languages the way a linguist does.</p>
+    <p><span class="url">github.com/grunobuide/isogloss</span></p>
+    <p class="small">Free and open source (AGPL-3.0) · Windows, macOS and Linux</p>
+    <p class="small">Open collection: Wikipedia (CC BY-SA 4.0) · Tatoeba (CC BY 2.0 FR) · Universal Dependencies (CC BY-SA)</p>
+  </div></div>
 <script>
   const out = document.getElementById('out');
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -147,9 +174,12 @@ TERMINAL_HTML = f"""<!doctype html><html><head><meta charset="utf-8">{FONTS}<sty
     for (const ch of cmd) {{ s.textContent += ch; await sleep(28 + Math.random() * 40); }}
     await sleep(380); out.appendChild(document.createTextNode('\\n'));
   }}
-  window.__play = async () => {{
+  window.__clone = async () => {{
     await typeCmd('git clone https://github.com/grunobuide/isogloss.git && cd isogloss');
     add('o', "Cloning into 'isogloss'...\\n"); await sleep(900);
+    return true;
+  }};
+  window.__start = async () => {{
     await typeCmd('uv run --directory server isogloss start');
     await sleep(700);
     add('o', 'Isogloss at http://127.0.0.1:8000/  (Ctrl+C to quit)\\n  database: data/atlas.db\\n');
@@ -278,7 +308,7 @@ def scene_today(a: Actor, page: Page, url: str) -> None:
     page.wait_for_selector("#start-plan h2, #start-plan h3", timeout=30_000)
     page.evaluate("document.fonts.ready")
     a.pause(0.8)
-    a.rec.caption(CAPTIONS["today"])
+    a.rec.caption(CAPTIONS["plan"])
     a.pause(1.2)
     a.click(page.locator('label:has(input[name="start-minutes"][value="10"])'))
     lang = page.locator("#start-lang")
@@ -290,9 +320,10 @@ def scene_today(a: Actor, page: Page, url: str) -> None:
     page.wait_for_function(
         f"document.querySelector('#start-plan')?.innerText.includes({json.dumps(TOPIC)})", timeout=30_000
     )
+    a.rec.caption(CAPTIONS["suggest"])
     a.pause(0.6)
     a.point(page.locator("#start-plan").get_by_text("Why this").first, dx=0.1)
-    a.pause(2.6)
+    a.pause(3.2)
 
 
 def scene_topic(a: Actor, page: Page) -> None:
@@ -301,9 +332,11 @@ def scene_topic(a: Actor, page: Page) -> None:
     a.click(topic, after=0.2)
     page.wait_for_selector("text=Verified examples", timeout=30_000)
     page.evaluate("document.fonts.ready")
-    a.pause(0.8)
+    a.pause(1.2)
+    a.rec.caption(CAPTIONS["summary"])
     a.point(page.get_by_text("Tutor's summary").first, dx=0.3)
-    a.pause(1.8)
+    a.pause(3.4)
+    a.rec.caption(CAPTIONS["examples"])
     heading = page.get_by_role("heading", name="Verified examples")
     a.reveal(heading, top=0.12)
     a.pause(1.2)
@@ -313,10 +346,12 @@ def scene_topic(a: Actor, page: Page) -> None:
     chip = example.locator('button[data-act="source"]').first
     a.point(chip)
     a.pause(0.8)
+    a.rec.caption(CAPTIONS["source"])
     a.click(chip, after=0.3)
     reader = ".fixed.inset-0.overflow-y-auto"
     page.wait_for_selector(f"{reader} >> text=Contents", timeout=30_000)
-    a.pause(1.8)
+    a.pause(2.4)
+    a.rec.caption(CAPTIONS["credits"])
     height = page.evaluate(f"(() => {{ const el = document.querySelector('{reader}'); return el.scrollHeight - el.clientHeight; }})()")
     a.scroll(height, ms=1600, within=reader)
     a.pause(0.6)
@@ -334,11 +369,16 @@ def scene_investigation(a: Actor, page: Page) -> None:
     page.wait_for_selector("#answer-box", timeout=60_000)
     a.pause(1.2)
     a.point(page.locator("#data-h"), dx=0.2)
-    a.pause(2.4)
+    a.pause(4.4)
+    a.rec.caption(CAPTIONS["describe"])
     box = page.locator("#answer-box")
     a.click(box, after=0.2)
-    a.type(ANSWERS[0])
+    half = ANSWERS[0].index(" ", len(ANSWERS[0]) // 2)  # a legenda muda no meio da digitação
+    a.type(ANSWERS[0][:half])
+    a.rec.caption(CAPTIONS["hypothesis"])
+    a.type(ANSWERS[0][half:])
     a.pause(0.8)
+    a.rec.caption(CAPTIONS["feedback"])
     a.click(page.locator('[data-s="submit"]'), after=0)
     a.wait_tutor("!!document.querySelector('[aria-label=\"Step 2 of 3\"]') && !!document.querySelector('#answer-box')")
     feedback = page.get_by_text("Tutor · not verified").last
@@ -348,19 +388,22 @@ def scene_investigation(a: Actor, page: Page) -> None:
     a.rec.caption(CAPTIONS["hint"])
     a.click(page.locator('[data-s="hint"]'), after=0.4)
     a.point(page.get_by_text("Hint 1 of").first, dx=0.2)
-    a.pause(2.6)
+    a.pause(3.6)
+    a.rec.caption(CAPTIONS["predict"])
     box = page.locator("#answer-box")
     a.click(box, after=0.2)
     a.type(ANSWERS[1])
     a.pause(0.8)
+    a.rec.caption(CAPTIONS["checked"])
     a.click(page.locator('[data-s="submit"]'), after=0)
     a.wait_tutor("[...document.querySelectorAll('button')].some((b) => b.textContent.includes('Finish and see the wrap-up'))")
     feedback = page.get_by_text("Tutor · not verified").last
     a.reveal(feedback, top=0.15)
     a.point(feedback, dx=0.2)
     a.pause(4.0)
+    a.rec.caption(CAPTIONS["verdict"])
     a.point(page.get_by_text("In the book").last, dx=0.1)
-    a.pause(2.4)
+    a.pause(3.4)
 
 
 def closing_items(page: Page) -> list[dict]:
@@ -376,7 +419,8 @@ def scene_closing(a: Actor, page: Page, run: Path, correct: bool, wait_minutes: 
     a.click(page.get_by_role("button", name="Finish and see the wrap-up"), after=0)
     a.wait_tutor("location.hash.includes('balanco') && !!document.querySelector('[data-c-edit]')")
     page.evaluate("document.fonts.ready")
-    a.pause(1.8)
+    a.pause(2.4)
+    a.rec.caption(CAPTIONS["formulated"])
     formulated = page.get_by_text("You formulated", exact=True)
     a.reveal(formulated, top=0.18)
     a.point(formulated, dx=0.2)
@@ -385,10 +429,11 @@ def scene_closing(a: Actor, page: Page, run: Path, correct: bool, wait_minutes: 
     if quote.count():
         a.point(quote, dx=0.3)
     a.pause(3.4)
+    a.rec.caption(CAPTIONS["presented"])
     presented = page.get_by_text("Presented, not yet formulated by you", exact=True)
     a.reveal(presented, top=0.2)
     a.point(presented, dx=0.2)
-    a.pause(2.4)
+    a.pause(4.2)
     if not correct:
         return
     (run / "closing.json").write_text(json.dumps(closing_items(page), ensure_ascii=False, indent=1), encoding="utf-8")
@@ -410,6 +455,7 @@ def scene_closing(a: Actor, page: Page, run: Path, correct: bool, wait_minutes: 
     a.pause(1.6)
     a.click(edit, after=0.4)
     a.click(page.locator(f'form[data-c="{pick["key"]}"] textarea'), after=0.2)
+    a.rec.caption(CAPTIONS["remember"])
     a.type(pick["text"])
     a.pause(0.6)
     a.click(page.get_by_role("button", name="Save correction"), after=0.4)
@@ -424,12 +470,14 @@ def scene_memory(a: Actor, page: Page) -> None:
     page.wait_for_selector('[role="table"]', timeout=30_000)
     a.pause(1.2)
     a.point(page.locator('[data-m="row"]', has_text=TOPIC), dx=0.15)
-    a.pause(1.4)
+    a.pause(2.4)
+    a.rec.caption(CAPTIONS["aided"])
     a.point(page.get_by_text("Practiced with help").first, dx=0.5)
-    a.pause(1.8)
+    a.pause(3.4)
+    a.rec.caption(CAPTIONS["demonstrated"])
     a.click(page.get_by_text("How the states are defined").first, after=0.6, dx=0.2)
     a.point(page.get_by_text("right on the first try, without a hint").first, dx=0.4)
-    a.pause(4.2)
+    a.pause(4.6)
 
 
 def scene_library(a: Actor, page: Page) -> None:
@@ -439,22 +487,27 @@ def scene_library(a: Actor, page: Page) -> None:
     card.wait_for(timeout=30_000)
     a.pause(1.0)
     a.point(card.locator("h2"), dx=0.3)
-    a.pause(2.4)
+    a.pause(4.4)
+    a.rec.caption(CAPTIONS["books"])
     a.reveal(card.locator("ul li").first, top=0.25)
     for li in card.locator(":scope > ul > li").all()[:3]:
         a.point(li.locator("p").first, dx=0.35)
-        a.pause(1.3)
-    a.pause(1.6)
+        a.pause(1.4)
+    a.pause(1.8)
 
 
 def scene_terminal(a: Actor, page: Page) -> None:
     page.set_content(TERMINAL_HTML)
     page.evaluate("document.fonts.ready")
     a.move(WIDTH + 40, HEIGHT + 40)  # o cursor sai de cena
-    a.rec.caption(CAPTIONS["terminal"])
-    page.evaluate("window.__play()")
+    a.rec.caption(CAPTIONS["install"])
+    page.evaluate("window.__clone()")
+    a.pause(1.6)
+    a.rec.caption(CAPTIONS["platforms"])
+    page.evaluate("window.__start()")
     page.evaluate("document.getElementById('end').classList.add('on')")
-    a.pause(4.8)
+    a.rec.caption(CAPTIONS["cta"])
+    a.pause(5.0)
 
 
 # ------------------------------------------------------------------ montagem
@@ -652,7 +705,7 @@ def main() -> None:
             page.evaluate("document.fonts.ready")
             rec.start()
             page.evaluate("document.body.animate([{opacity: 0.99}, {opacity: 1}], {duration: 300})")
-            a.pause(3.0)
+            a.pause(4.0)  # o título tem três linhas para ler
             try:
                 scene_today(a, page, f"http://127.0.0.1:{args.port}/")
                 scene_topic(a, page)
