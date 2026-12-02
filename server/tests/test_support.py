@@ -153,7 +153,7 @@ def test_prompts_ask_for_the_support_language():
 
 
 def test_lesson_names_follow_the_interface(conn):
-    """O nome e o pedido de uma lição são do Atlas, não do tutor: refeitos na língua da interface."""
+    """O nome e o pedido de uma lição são do Isogloss, não do tutor: refeitos na língua da interface."""
     with i18n.using("en"):
         assert support.title(None, None, "Lição 3 · Pamela og Håkon") == "Lesson 3 · Pamela og Håkon"
         assert support.title(None, None, "Lección 2") == "Lesson 2"

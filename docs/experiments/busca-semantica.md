@@ -1,6 +1,6 @@
 # Busca semântica: primeira medição (Fase 17, antecipada)
 
-25 de novembro de 2026. O código está em `server/atlas/content/vectors.py` (índice e buscas) e em `server/atlas/content/vector_eval.py` (medição). Pela linha de comando: `atlas vectors index | search | stats | eval`.
+25 de novembro de 2026. O código está em `server/atlas/content/vectors.py` (índice e buscas) e em `server/atlas/content/vector_eval.py` (medição). Pela linha de comando: `isogloss vectors index | search | stats | eval`.
 
 ## O que foi montado
 

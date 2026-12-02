@@ -1,4 +1,4 @@
-"""Baixar e conferir os arquivos das fontes (`atlas ldb fetch`).
+"""Baixar e conferir os arquivos das fontes (`isogloss ldb fetch`).
 
 Cada arquivo baixado tem a soma SHA-256 fixada em lock.json (versionado com o código). Um arquivo
 que já está em data/ldb/raw com a soma fixada não é baixado de novo; um que mudou na fonte (o
@@ -20,7 +20,7 @@ from ..config import _env, _project_path
 from .sources import RawFile, Source
 
 LOCK = Path(__file__).with_name("lock.json")
-USER_AGENT = "AtlasLinguistico/1.0 (Language-DB-V1 builder; local)"
+USER_AGENT = "Isogloss/1.0 (Language-DB-V1 builder; local)"
 CHUNK = 1 << 16
 
 Progress = Callable[[str, int, int], None]
@@ -84,9 +84,9 @@ def verify(source: Source, lock: dict | None = None) -> list[str]:
         pin = lock["files"].get(f.path)
         path = raw_dir() / f.path
         if not path.is_file():
-            problems.append(f"falta {f.path} (rode atlas ldb fetch {source.id})")
+            problems.append(f"falta {f.path} (rode isogloss ldb fetch {source.id})")
         elif not pin or pin["url"] != f.url:
-            problems.append(f"{f.path} sem soma fixada (rode atlas ldb fetch {source.id})")
+            problems.append(f"{f.path} sem soma fixada (rode isogloss ldb fetch {source.id})")
         elif sha256_file(path) != pin["sha256"]:
             problems.append(f"{f.path} não confere com a soma fixada")
     return problems

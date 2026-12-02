@@ -427,7 +427,7 @@ document.getElementById('open-ai-modal').addEventListener('click', async () => {
     providerSelect.innerHTML = '<option value="mock">Mock (offline)</option>';
     providerSelect.disabled = true;
     modelInput.disabled = true;
-    noteEl.innerHTML = `${t('The Atlas server is not running.')} ${offlineHint()}`;
+    noteEl.innerHTML = `${t('The Isogloss server is not running.')} ${offlineHint()}`;
     return;
   }
   providerSelect.disabled = false;

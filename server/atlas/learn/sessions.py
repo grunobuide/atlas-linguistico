@@ -82,7 +82,7 @@ def _where(texts: list[dict], q: dict) -> str:
 
 
 def _reading_labels(act: dict, support: str) -> dict:
-    """Os nomes das etapas, o enunciado da leitura e as pistas de uma leitura: são do Atlas (não
+    """Os nomes das etapas, o enunciado da leitura e as pistas de uma leitura: são do Isogloss (não
     do tutor), refeitos na língua da interface também na cópia guardada na sessão."""
     texts, n = act.get("texts") or [], 0
     for st in act.get("steps") or []:

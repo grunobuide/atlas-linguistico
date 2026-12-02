@@ -135,7 +135,7 @@ def run(conn: sqlite3.Connection, vconn: sqlite3.Connection, *, langs: list[str]
         useful = _useful(conn, lang)
         for model in models:
             if not vectors.load(vconn, lang, model)[0].size:
-                print(f"  {lang}: sem índice de {model} (atlas vectors index {lang} --model {model})")
+                print(f"  {lang}: sem índice de {model} (isogloss vectors index {lang} --model {model})")
                 continue
             timing: dict = {}
 

@@ -8,7 +8,7 @@ A video of 2 to 3 minutes showing one real session. It uses **only the open coll
    ```bash
    mkdir -p data/video/library
    printf 'ATLAS_DB_PATH=data/video/atlas.db\nATLAS_LIBRARY_ROOT=data/video/library\nATLAS_RULES_FILE=data/video/none.toml\n' > data/video/video.env
-   uv run --directory server --env-file ../data/video/video.env atlas start --port 8020
+   uv run --directory server --env-file ../data/video/video.env isogloss start --port 8020
    ```
    The setup assistant then opens. Skip "Your books", and build the open collection.
 2. **Interface in English.** Use a tutor that answers quickly. The recommended local model works, but a cloud model gives better glosses, writes hints that do not give the answer away, and keeps the video short. Whatever you use, say it on screen.
@@ -19,13 +19,13 @@ A video of 2 to 3 minutes showing one real session. It uses **only the open coll
 
 | Time | Screen | What happens | Narration (or caption) |
 | --- | --- | --- | --- |
-| 0:00–0:12 | Today | The sentence "I have 10 min for Arabic and I want to explore" is filled in. A suggestion appears with its reason. | "Atlas is a study environment for people who like to know why a language works the way it does." |
-| 0:12–0:35 | Topic "Broken plural" | Scroll through the tutor's summary (◇) and the verified examples (■). Click an example's page chip ("p. 2"): the reader opens on the Wikipedia article, with the licence. (The chip beside it, with the source and licence, opens the original in a new tab.) | "The tutor proposes. Atlas keeps an example only if it is on the page, and it shows you where it came from." |
+| 0:00–0:12 | Today | The sentence "I have 10 min for Arabic and I want to explore" is filled in. A suggestion appears with its reason. | "Isogloss is a study environment for people who like to know why a language works the way it does." |
+| 0:12–0:35 | Topic "Broken plural" | Scroll through the tutor's summary (◇) and the verified examples (■). Click an example's page chip ("p. 2"): the reader opens on the Wikipedia article, with the licence. (The chip beside it, with the source and licence, opens the original in a new tab.) | "The tutor proposes. Isogloss keeps an example only if it is on the page, and it shows you where it came from." |
 | 0:35–1:30 | Investigation | Answer the first steps for real: describe what changes between singular and plural, write a hypothesis, then make a prediction about a new form. Open one hint. | "You look at the data, write your own rule and test it. Hints are there when you ask, and they are counted." |
 | 1:30–1:55 | Closing | Show "You formulated", with a quote from the answer, and "Presented, not yet formulated by you". Correct one item. | "At the end you get a record of what *you* said, not a score." |
 | 1:55–2:15 | Memory | Show the evidence table and the state of the topic ("practised with help"). | "Memory is made of evidence: demonstrated means three examples right on the first try, without hints." |
 | 2:15–2:35 | Library | Show the Language-DB-V1 card with its sources and licences. Mention that your own books can be added and stay on your computer. | "It starts with an open collection. Your own books, if you add them, never leave your computer." |
-| 2:35–2:50 | Terminal | `uv run --directory server atlas start` | "Open source, one command. Link in the description." |
+| 2:35–2:50 | Terminal | `uv run --directory server isogloss start` | "Open source, one command. Link in the description." |
 
 ## Checklist before publishing
 

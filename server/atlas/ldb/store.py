@@ -1,4 +1,4 @@
-"""Gravar uma fonte no banco (`atlas ldb build`) e achar o item de um exemplo.
+"""Gravar uma fonte no banco (`isogloss ldb build`) e achar o item de um exemplo.
 
 Cada documento vira um material com `origin = 'ldb'` (a varredura da biblioteca não o toca), com
 as páginas (o texto e a forma de busca, como na extração dos livros), o sumário e os itens. Montar

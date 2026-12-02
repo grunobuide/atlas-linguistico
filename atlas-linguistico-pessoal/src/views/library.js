@@ -5,7 +5,7 @@ import { fmtNumber, inText, relTime, t, tn } from '../i18n/index.js';
 import { openReader } from './reader.js';
 
 /**
- * Biblioteca: catálogo real vindo do servidor (a pasta da biblioteca, varrida por `atlas scan`) e busca
+ * Biblioteca: catálogo real vindo do servidor (a pasta da biblioteca, varrida por `isogloss scan`) e busca
  * no texto dos livros já extraídos. O estado vive no módulo e sobrevive à navegação.
  */
 
@@ -113,7 +113,7 @@ function renderLdb() {
         .join('');
       const state_ = s.built_at
         ? `${tn('{n} entry', '{n} entries', s.items)} · ${t('built {when}', { when: relTime(s.built_at) })}`
-        : t('Not built yet: on the server, run {cmd}.', { cmd: `<code class="font-mono">atlas ldb fetch ${s.id}</code> · <code class="font-mono">atlas ldb build ${s.id}</code>` });
+        : t('Not built yet: on the server, run {cmd}.', { cmd: `<code class="font-mono">isogloss ldb fetch ${s.id}</code> · <code class="font-mono">isogloss ldb build ${s.id}</code>` });
       return `<li class="py-3 border-t border-rule flex flex-col gap-1">
         <div class="flex justify-between items-baseline gap-3"><p class="small font-medium">${escapeHtml(s.name)} <span class="ref">${escapeHtml(s.version)}</span></p><span class="ref">${link(s.license_url, s.license)}</span></div>
         <p class="ref">${link(s.homepage, host)}</p>
@@ -147,7 +147,7 @@ function skeleton() {
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div class="flex flex-col gap-2">
             <h1 class="h1 xl">${t('Library')}</h1>
-            <p class="ink2 prose-w">${t('Every example in Atlas points back to one of these sources. Your own books stay on this machine; the open collection is shared, with its licences.')}</p>
+            <p class="ink2 prose-w">${t('Every example in Isogloss points back to one of these sources. Your own books stay on this machine; the open collection is shared, with its licences.')}</p>
           </div>
           <button id="lib-scan" class="btn sm">${t('Update catalog')}</button>
         </div>
@@ -441,7 +441,7 @@ function renderHeader() {
   if (!summaryEl) return;
   if (!s) {
     summaryEl.innerHTML = state.error?.offline
-      ? `${t('The Atlas server is not running.')} ${offlineHint()}`
+      ? `${t('The Isogloss server is not running.')} ${offlineHint()}`
       : t('Loading catalog…');
     return;
   }
@@ -746,6 +746,6 @@ export async function librarySummaryLine() {
       scanned: nf.format(st.needs_ocr || 0)
     });
   } catch (err) {
-    return err.offline ? t('The Atlas server is down — catalog unavailable.') : t('Catalog unavailable.');
+    return err.offline ? t('The Isogloss server is down — catalog unavailable.') : t('Catalog unavailable.');
   }
 }

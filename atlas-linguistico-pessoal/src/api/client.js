@@ -1,5 +1,5 @@
 /**
- * Cliente HTTP para o servidor do Atlas (FastAPI em server/).
+ * Cliente HTTP para o servidor do Isogloss (FastAPI em server/).
  */
 import { lang, t } from '../i18n/index.js';
 
@@ -32,7 +32,7 @@ export async function api(path, { method = 'GET', params, body, raw, timeout = 1
       signal: ctrl.signal
     });
   } catch {
-    throw new ApiError(t('The Atlas server is unavailable.'), { offline: true });
+    throw new ApiError(t('The Isogloss server is unavailable.'), { offline: true });
   } finally {
     clearTimeout(timer);
   }
@@ -41,7 +41,7 @@ export async function api(path, { method = 'GET', params, body, raw, timeout = 1
     // Sem corpo JSON num 5xx = o proxy do Vite não alcançou o servidor Python.
     const offline = res.status >= 500 && !data;
     throw new ApiError(
-      data?.detail || (offline ? t('The Atlas server is unavailable.') : t('Error {status}', { status: res.status })),
+      data?.detail || (offline ? t('The Isogloss server is unavailable.') : t('Error {status}', { status: res.status })),
       { status: res.status, offline }
     );
   }
@@ -50,6 +50,6 @@ export async function api(path, { method = 'GET', params, body, raw, timeout = 1
 
 export const offlineHint = () =>
   t('Start the server with {command} in the {folder} folder.', {
-    command: '<code>uv run atlas start</code>',
+    command: '<code>uv run isogloss start</code>',
     folder: '<code>server/</code>'
   });

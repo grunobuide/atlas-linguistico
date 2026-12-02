@@ -1,10 +1,10 @@
-# Contributing to Atlas
+# Contributing to Isogloss
 
-Thank you for taking the time. Atlas is a small project. Ask before starting anything large, so that nobody's work is wasted.
+Thank you for taking the time. Isogloss is a small project. Ask before starting anything large, so that nobody's work is wasted.
 
 ## Feedback first
 
-The most useful contribution right now is an account of how you study and where Atlas got in the way. Use [Discussions](../../discussions) for ideas and questions. Use [Issues](../../issues) for bugs, with the steps that reproduce them.
+The most useful contribution right now is an account of how you study and where Isogloss got in the way. Use [Discussions](../../discussions) for ideas and questions. Use [Issues](../../issues) for bugs, with the steps that reproduce them.
 
 Please never attach material from your own library (pages, scans, recordings) to an issue. If you need to show a problem with a book, describe it, or reproduce it with the open collection (Language-DB-V1) or with a file you made yourself.
 
@@ -23,4 +23,4 @@ Language-DB-V1 accepts only open sources whose licence allows redistribution. Ea
 
 ## Licence
 
-By contributing, you agree that your contribution is licensed under the GNU Affero General Public License v3.0 or later, like the rest of Atlas.
+By contributing, you agree that your contribution is licensed under the GNU Affero General Public License v3.0 or later, like the rest of Isogloss.

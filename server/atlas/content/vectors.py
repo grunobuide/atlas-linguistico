@@ -10,7 +10,7 @@ exata (FTS) por fusão de rankings.
 O app usa `find`, que nunca falha: sem índice da língua, com o modelo desligado
 (ATLAS_EMBED_MODEL vazio) ou com o Ollama fora do ar, devolve uma lista vazia e fica a busca exata.
 
-Achar pelo significado não muda a regra do Atlas: o exemplo continua conferido no texto da página.
+Achar pelo significado não muda a regra do Isogloss: o exemplo continua conferido no texto da página.
 """
 
 from __future__ import annotations

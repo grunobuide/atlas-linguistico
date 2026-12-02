@@ -4,13 +4,13 @@
     {
       "name": "atlas-api",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "--directory", "server", "atlas", "serve", "--port", "8000"],
+      "runtimeArgs": ["run", "--directory", "server", "isogloss", "serve", "--port", "8000"],
       "port": 8000
     },
     {
       "name": "atlas-api-demo",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "--directory", "server", "--env-file", "../data/ldb-demo/demo.env", "atlas", "serve", "--port", "8000"],
+      "runtimeArgs": ["run", "--directory", "server", "--env-file", "../data/ldb-demo/demo.env", "isogloss", "serve", "--port", "8000"],
       "port": 8000
     },
     {
@@ -22,7 +22,7 @@
     {
       "name": "atlas-first-run",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "--directory", "server", "--env-file", "../data/first-run/first-run.env", "atlas", "start", "--no-browser", "--port", "8010"],
+      "runtimeArgs": ["run", "--directory", "server", "--env-file", "../data/first-run/first-run.env", "isogloss", "start", "--no-browser", "--port", "8010"],
       "port": 8010
     },
     {

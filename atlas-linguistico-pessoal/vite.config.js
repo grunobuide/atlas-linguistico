@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-// Em desenvolvimento, /api vai para o servidor Python (uv run atlas serve, porta 8000).
+// Em desenvolvimento, /api vai para o servidor Python (uv run isogloss serve, porta 8000).
 export default defineConfig({
   server: {
     port: 5173,

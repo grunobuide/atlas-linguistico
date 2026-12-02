@@ -1,4 +1,4 @@
-# Atlas Linguístico Pessoal
+# Isogloss
 
 Aplicativo web de aprendizagem autodirigida de línguas para uso pessoal, combinando exploração linguística livre, percursos progressivos e memória pedagógica baseada em evidências.
 
@@ -40,13 +40,13 @@ Esta pasta é o frontend. Catálogo da biblioteca e tutor de IA ficam no servido
 
 ## Como rodar localmente
 
-O servidor entrega estas telas como estão, sem build: `uv run --directory ../server atlas start` abre o Atlas em http://127.0.0.1:8000. Para trabalhar nelas pelo Vite, com a API rodando (`uv run --directory ../server atlas serve`):
+O servidor entrega estas telas como estão, sem build: `uv run --directory ../server isogloss start` abre o Isogloss em http://127.0.0.1:8000. Para trabalhar nelas pelo Vite, com a API rodando (`uv run --directory ../server isogloss serve`):
 ```bash
 npm install
 npm run dev
 ```
 
-O código não usa pacotes do npm nem recursos só do Vite (`import.meta.env` é opcional): os módulos rodam direto no navegador. Mantenha assim, para o `atlas start` seguir funcionando sem Node.js.
+O código não usa pacotes do npm nem recursos só do Vite (`import.meta.env` é opcional): os módulos rodam direto no navegador. Mantenha assim, para o `isogloss start` seguir funcionando sem Node.js.
 
 Sem a API, a interface abre do mesmo jeito e avisa que o servidor está offline; temas, percursos, sessões e o tutor dependem dela.
 

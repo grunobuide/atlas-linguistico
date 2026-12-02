@@ -41,7 +41,7 @@ def make_bytes(path: Path, size: int = 200_000, zero: bool = False, seed: int = 
 @pytest.fixture
 def library(tmp_path: Path) -> Path:
     """Mini-biblioteca com os casos que importam."""
-    root = tmp_path / "Atlas"
+    root = tmp_path / "Isogloss"
     ar = root / "Arabic Collection"
     make_pdf(ar / "Egyptian Dialect" / "Egyptian Arabic Course.pdf")
     make_bytes(ar / "Egyptian Dialect" / "Egyptian Arabic Course Audio.rar", seed=2)

@@ -1,5 +1,5 @@
 name: Study feedback
-description: How you study, and where Atlas helped or got in the way.
+description: How you study, and where Isogloss helped or got in the way.
 labels: [feedback]
 body:
   - type: input
@@ -11,7 +11,7 @@ body:
     id: session
     attributes:
       label: A session
-      description: What you set out to do, what Atlas proposed, and how it went.
+      description: What you set out to do, what Isogloss proposed, and how it went.
     validations:
       required: true
   - type: textarea

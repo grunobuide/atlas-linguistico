@@ -34,5 +34,5 @@ body:
     id: logs
     attributes:
       label: Server output
-      description: Any error printed in the terminal where `atlas start` runs.
+      description: Any error printed in the terminal where `isogloss start` runs.
       render: text

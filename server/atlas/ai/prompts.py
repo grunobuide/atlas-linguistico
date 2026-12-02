@@ -21,7 +21,7 @@ class TutorRequest(BaseModel):
     instruction: str | None = None
     data: list[Datum] = []
     user_answer: str = Field(alias="userAnswer")
-    topic_id: int | None = Field(default=None, alias="topicId")  # tema do Atlas: o tutor consulta os livros
+    topic_id: int | None = Field(default=None, alias="topicId")  # tema do Isogloss: o tutor consulta os livros
 
     model_config = {"populate_by_name": True}
 

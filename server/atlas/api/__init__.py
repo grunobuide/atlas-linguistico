@@ -1,4 +1,4 @@
-"""API HTTP do Atlas (FastAPI), dividida por domínio. Rodar com: uv run atlas serve
+"""API HTTP do Isogloss (FastAPI), dividida por domínio. Rodar com: uv run isogloss serve
 
 - library: catálogo, tarefas em segundo plano, páginas, OCR e áudio;
 - topics: temas e lições, prática, revisão, memória e perfil das línguas;
@@ -100,7 +100,7 @@ class FreshStaticFiles(StaticFiles):
         return response
 
 
-app = FastAPI(title="Atlas Linguístico", version=__version__, lifespan=lifespan)
+app = FastAPI(title="Isogloss", version=__version__, lifespan=lifespan)
 app.add_middleware(LanguageMiddleware)
 app.add_middleware(LocalHostMiddleware)
 for module in (library, topics, sessions, paths, plan, speech, ai, settings, ldb, firstrun):

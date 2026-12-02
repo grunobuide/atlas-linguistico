@@ -1,4 +1,4 @@
-"""Linha de comando: `atlas start | serve | scan | stats | extract | ocr | search | topic | audio | listen | lesson-audio | lesson-points | vectors | ldb`."""
+"""Linha de comando: `isogloss start | serve | scan | stats | extract | ocr | search | topic | audio | listen | lesson-audio | lesson-points | vectors | ldb`."""
 
 from __future__ import annotations
 
@@ -343,7 +343,7 @@ def cmd_vectors(args: argparse.Namespace) -> None:
         return
     if args.action == "search":
         if len(args.args) < 2:
-            sys.exit("uso: atlas vectors search LANG PERGUNTA [--mode exact|semantic|hybrid]")
+            sys.exit("uso: isogloss vectors search LANG PERGUNTA [--mode exact|semantic|hybrid]")
         lang, query = args.args[0], " ".join(args.args[1:])
         if args.mode == "exact":
             hits = vectors.exact(conn, lang, query, limit=args.limit)
@@ -417,7 +417,7 @@ def cmd_serve(args: argparse.Namespace) -> None:
 
 
 def _answers(url: str, timeout: float = 1.0) -> bool:
-    """Um Atlas já responde neste endereço?"""
+    """Um Isogloss já responde neste endereço?"""
     import json
     import urllib.request
 
@@ -429,7 +429,7 @@ def _answers(url: str, timeout: float = 1.0) -> bool:
 
 
 def cmd_start(args: argparse.Namespace) -> None:
-    """Sobe o Atlas (a API e as telas no mesmo endereço) e abre o navegador quando ele responde.
+    """Sobe o Isogloss (a API e as telas no mesmo endereço) e abre o navegador quando ele responde.
     Na primeira vez, as telas abrem no assistente."""
     import threading
     import webbrowser
@@ -438,13 +438,13 @@ def cmd_start(args: argparse.Namespace) -> None:
 
     url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '::') else args.host}:{args.port}/"
     if _answers(url):
-        print(f"O Atlas já está aberto em {url}")
+        print(f"O Isogloss já está aberto em {url}")
         if not args.no_browser:
             webbrowser.open(url)
         return
     s = get_settings()
     s.db_path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"Atlas Linguístico em {url}  (Ctrl+C para sair)", flush=True)
+    print(f"Isogloss em {url}  (Ctrl+C para sair)", flush=True)
     print(f"  banco: {s.db_path}", flush=True)
 
     def open_when_ready() -> None:
@@ -462,10 +462,10 @@ def cmd_start(args: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None) -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="atlas", description="Atlas Linguístico — servidor")
+    p = argparse.ArgumentParser(prog="isogloss", description="Isogloss — servidor")
     sub = p.add_subparsers(required=True)
 
-    sa = sub.add_parser("start", help="abre o Atlas no navegador (a primeira vez começa pelo assistente)")
+    sa = sub.add_parser("start", help="abre o Isogloss no navegador (a primeira vez começa pelo assistente)")
     sa.add_argument("--host", default="127.0.0.1")
     sa.add_argument("--port", type=int, default=8000)
     sa.add_argument("--no-browser", action="store_true", help="não abre o navegador")

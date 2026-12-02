@@ -1,4 +1,4 @@
-"""As tarefas em segundo plano do Atlas, registradas na fila de atlas/jobs.py.
+"""As tarefas em segundo plano do Isogloss, registradas na fila de atlas/jobs.py.
 
 | Tarefa  | Fila    | O que faz                                                        |
 | ------- | ------- | ---------------------------------------------------------------- |

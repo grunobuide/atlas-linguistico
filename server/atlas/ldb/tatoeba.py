@@ -17,7 +17,7 @@ from .model import Doc, Item, Pager
 
 BASE = "https://downloads.tatoeba.org/exports/per_language"
 LICENSE = "CC BY 2.0 FR"
-# a língua do Atlas → o código do Tatoeba (o norueguês do Tatoeba é o bokmål)
+# a língua do Isogloss → o código do Tatoeba (o norueguês do Tatoeba é o bokmål)
 LANGS = {"nor": "nob", "ara": "ara"}
 NAMES = {"nor": "Norwegian Bokmål", "ara": "Arabic"}
 SUPPORT = {"eng": "en", "por": "pt", "spa": "es"}  # as traduções guardadas, e como aparecem na página

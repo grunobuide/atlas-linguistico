@@ -33,7 +33,7 @@ def _pdf(path: Path, texts: list[str]) -> None:
 
 @pytest.fixture
 def course(tmp_path: Path, conn):
-    root = tmp_path / "Atlas"
+    root = tmp_path / "Isogloss"
     d = root / "Norwegian Collection" / "Audio Courses"
     _pdf(d / "05 Teach Course.pdf", PAGES)
     with zipfile.ZipFile(d / "05 Teach Course Audio.zip", "w") as z:

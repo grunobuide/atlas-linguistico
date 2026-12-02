@@ -1,11 +1,11 @@
-# Atlas Linguístico: guia em português
+# Isogloss: guia em português
 
-*A página principal, em inglês, é o [README](../README.md). Este guia descreve cada parte do Atlas em detalhe, na ordem em que foram feitas.*
+*A página principal, em inglês, é o [README](../README.md). Este guia descreve cada parte do Isogloss em detalhe, na ordem em que foram feitas.*
 
 Plataforma para aprender línguas como um linguista: liga a coleção aberta Language-DB-V1 e, se você quiser, a sua própria biblioteca de materiais didáticos a um tutor de IA socrático, com cada exemplo conferido na fonte. Tudo roda no seu computador. O briefing de UX está em [design/briefing-inicial.md](design/briefing-inicial.md).
 
 ```text
-Atlas Ling/
+isogloss/
 ├── server/                     # Backend Python (FastAPI + SQLite)
 │   ├── atlas/catalog/          # Varredura da biblioteca, classificação e consultas
 │   │   ├── languages.toml      # Línguas (nome, endônimo, escrita, direção, piloto)
@@ -28,27 +28,27 @@ Atlas Ling/
 Requer [git](https://git-scm.com) e [uv](https://docs.astral.sh/uv/getting-started/installation/) (que instala o Python sozinho). Para o tutor rodar no seu computador, o [Ollama](https://ollama.com/download); para recortar os trechos de áudio, o [ffmpeg](https://ffmpeg.org). Não precisa de Node.js nem de placa de vídeo.
 
 ```bash
-git clone <endereço do repositório> atlas && cd atlas
-uv run --directory server atlas start
+git clone <endereço do repositório> isogloss && cd isogloss
+uv run --directory server isogloss start
 ```
 
-Na primeira vez, o `uv` instala as dependências, e o `atlas start` sobe o servidor em http://127.0.0.1:8000 e abre o navegador nele. Um banco novo começa pelo **assistente da primeira vez**, em cinco passos:
+Na primeira vez, o `uv` instala as dependências, e o `isogloss start` sobe o servidor em http://127.0.0.1:8000 e abre o navegador nele. Um banco novo começa pelo **assistente da primeira vez**, em cinco passos:
 
 1. **Interface**: inglês, português ou espanhol.
 2. **Línguas para estudar**: as que têm material da coleção aberta (por ora, árabe e norueguês) aparecem primeiro; as outras usam os seus livros. As escolhidas passam na frente na Biblioteca, decidem as línguas da configuração de sessão e aparecem em "Suas línguas" na Home.
 3. **Tutor**: o Ollama neste computador (o assistente diz se ele responde e quais modelos tem; o recomendado, `qwen3.5:9b-q4_K_M`, tem cerca de 6 GB e roda sem placa de vídeo, mais devagar), uma chave da Anthropic, do Gemini ou de um servidor compatível com a OpenAI, ou nenhum modelo por enquanto. **Guardar e testar** faz uma pergunta curta ao tutor. As chaves vão para `server/.env`, nunca para o banco, e não voltam ao navegador.
-4. **Seus livros** (opcional): uma pasta deste computador; o Atlas cataloga em segundo plano e extrai o texto dos livros das línguas escolhidas. Sem uma regra em `data/rules.toml` para a pasta, a língua de cada livro vem do nome da pasta ou do arquivo ("German Course", "Deutsch Grammatik", "Norwegian for Beginners").
+4. **Seus livros** (opcional): uma pasta deste computador; o Isogloss cataloga em segundo plano e extrai o texto dos livros das línguas escolhidas. Sem uma regra em `data/rules.toml` para a pasta, a língua de cada livro vem do nome da pasta ou do arquivo ("German Course", "Deutsch Grammatik", "Norwegian for Beginners").
 5. **Coleção aberta**: baixa as fontes do Language-DB-V1 (cerca de 70 MB) e monta no banco, conferindo cada arquivo pela soma fixada em `server/atlas/ldb/lock.json`. Um arquivo que mudou na fonte (o Tatoeba refaz os exports toda semana) entra com a soma nova em `data/ldb/lock.json`, desta instalação, sem tocar no do repositório.
 
 Tudo pode ser trocado depois em **Configurações**, que também reabre o assistente. Uma instalação de antes do assistente (com livros, temas ou sessões) não passa por ele.
 
-- **A fala** (escuta, ditado, leitura em voz alta) usa o faster-whisper na CPU; o modelo (cerca de 1,6 GB) é baixado na primeira vez que ela é usada. Com uma placa NVIDIA, `uv run --directory server --extra gpu atlas start` instala também o cuBLAS e o cuDNN (cerca de 1 GB) e a fala roda na placa.
-- **Endereço**: `atlas start --port 8080`, `--no-browser`. O servidor só atende pedidos endereçados a `localhost`/`127.0.0.1`; para usá-lo de outra máquina da rede, suba com `--host 0.0.0.0` e liste os nomes em `ATLAS_ALLOWED_HOSTS`.
+- **A fala** (escuta, ditado, leitura em voz alta) usa o faster-whisper na CPU; o modelo (cerca de 1,6 GB) é baixado na primeira vez que ela é usada. Com uma placa NVIDIA, `uv run --directory server --extra gpu isogloss start` instala também o cuBLAS e o cuDNN (cerca de 1 GB) e a fala roda na placa.
+- **Endereço**: `isogloss start --port 8080`, `--no-browser`. O servidor só atende pedidos endereçados a `localhost`/`127.0.0.1`; para usá-lo de outra máquina da rede, suba com `--host 0.0.0.0` e liste os nomes em `ATLAS_ALLOWED_HOSTS`.
 - **Onde ficam as coisas**: o banco, os índices, o áudio e as fontes baixadas em `data/` (fora do git); as chaves em `server/.env` (ver `server/.env.example`); a pasta da biblioteca, no banco (ou em `ATLAS_LIBRARY_ROOT`, que vence).
 
 ## Desenvolvimento
 
-`atlas start` entrega as telas como estão no código (módulos do navegador, sem etapa de build). Para mexer nelas com o Vite e para os comandos de cada etapa:
+`isogloss start` entrega as telas como estão no código (módulos do navegador, sem etapa de build). Para mexer nelas com o Vite e para os comandos de cada etapa:
 
 1. Configure o servidor, se quiser chaves ou endereços fora do padrão (o assistente grava as chaves por você):
    ```bash
@@ -57,13 +57,13 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
 2. Catalogue a biblioteca (incremental: só reanalisa arquivos que mudaram):
    ```bash
-   uv run --directory server atlas scan
+   uv run --directory server isogloss scan
    ```
-   `atlas stats` mostra o resumo. A varredura também pode ser disparada pela tela Biblioteca ("Atualizar catálogo").
+   `isogloss stats` mostra o resumo. A varredura também pode ser disparada pela tela Biblioteca ("Atualizar catálogo").
 
 3. Suba a API (porta 8000):
    ```bash
-   uv run --directory server atlas serve
+   uv run --directory server isogloss serve
    ```
 
 4. Suba a interface pelo Vite (porta 5173, com proxy de `/api` para a API; requer Node.js), ou abra direto http://127.0.0.1:8000, que o servidor entrega:
@@ -73,16 +73,16 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
 5. Extraia o texto dos livros (padrão: línguas piloto; `--lang`, `--id` ou `--all` para escolher):
    ```bash
-   uv run --directory server atlas extract
+   uv run --directory server isogloss extract
    ```
    O texto fica pesquisável em **Biblioteca → Buscar nos livros** (busca por trecho de palavra, em qualquer escrita) e cada página abre no leitor ao lado da imagem original.
 
 6. Monte um tema: na Home, escolha a língua e escreva o fenômeno no campo **Tema** ("plural fracto", "verbo em segunda posição"); se ainda não há tema sobre isso, a proposta é **Montar e investigar** (veja o item 14). O tutor planeja a busca, escolhe páginas dos livros, transcreve com o modelo de visão as que têm a escrita ilegível no PDF, extrai exemplos e prepara uma investigação socrática e exercícios. Cada exemplo só entra se a forma for encontrada no texto da página, e guarda livro e página; um exemplo de um fenômeno vizinho fica de lado (veja o item 17). Também pela linha de comando:
    ```bash
-   uv run --directory server atlas topic new --lang ara "plural fracto"
-   uv run --directory server atlas topic show 1
+   uv run --directory server isogloss topic new --lang ara "plural fracto"
+   uv run --directory server isogloss topic show 1
    ```
-   `atlas topic more ID` consulta mais páginas sem repetir as já lidas. Montar temas exige um provedor de IA real (não o mock).
+   `isogloss topic more ID` consulta mais páginas sem repetir as já lidas. Montar temas exige um provedor de IA real (não o mock).
 
 7. Pratique e revise. Cada exemplo praticado vira um cartão de revisão espaçada (FSRS-5, pesos padrão), com notas tiradas das próprias respostas: de primeira, com pista, ou errou/desistiu. A **Memória** mostra o estado de cada tema e as sessões que o sustentam:
 
@@ -99,7 +99,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
    As pistas são do tutor, mas o código as confere antes de a investigação começar: no teste, você vê as formas de base e prevê as do livro, e uma pista que traz uma dessas formas ("o plural de yawm é ʼayyām") sai, em qualquer etapa. A conferência é a mesma da previsão: se a pista, escrita como resposta, contaria como acerto, ela entregaria a resposta.
 
-8. Ouça as gravações dos cursos. As faixas ficam onde estão, soltas ou dentro dos `.rar`/`.zip` que acompanham os livros. O Atlas as lista com o `tar.exe` do Windows (bsdtar, que lê RAR e ZIP) e extrai cada faixa só quando ela é tocada, para `data/audio`; APE e WMA são convertidos com o ffmpeg. Cada página é ligada às faixas por uma de duas bases, mostradas ao estudante:
+8. Ouça as gravações dos cursos. As faixas ficam onde estão, soltas ou dentro dos `.rar`/`.zip` que acompanham os livros. O Isogloss as lista com o `tar.exe` do Windows (bsdtar, que lê RAR e ZIP) e extrai cada faixa só quando ela é tocada, para `data/audio`; APE e WMA são convertidos com o ffmpeg. Cada página é ligada às faixas por uma de duas bases, mostradas ao estudante:
 
    | Base | Quando |
    | --- | --- |
@@ -108,15 +108,15 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
    O leitor mostra as faixas da página e a lista completa do livro; a página do tema marca com ♪ os exemplos que têm gravação; na prática, a resposta vem com as faixas da lição. Para listar as faixas antes de abrir os livros:
    ```bash
-   uv run --directory server atlas audio            # línguas piloto; --lang, --all, --id N
+   uv run --directory server isogloss audio            # línguas piloto; --lang, --all, --id N
    ```
    Faixas com nome em escrita fora da página de código do Windows (cirílico, por exemplo) não podem ser lidas pelo bsdtar; o material mostra o aviso.
 
-9. Novas línguas: na Home, as línguas com livros de texto ainda não lidos aparecem em **Preparar**. Preparar extrai o texto desses livros (o mesmo que `atlas extract --lang CÓDIGO`); depois disso a língua aceita temas, com as mesmas garantias de livro e página. Livros escaneados entram pelo OCR do leitor. Em línguas de escrita latina, conferir a página não basta ("likes" está mesmo na página de uma gramática de alemão escrita em inglês). Por isso, um filtro local descarta exemplos cujas palavras são tão frequentes no texto latino dos livros de línguas de outra escrita (quase todo inglês) quanto nos livros da língua-alvo.
+9. Novas línguas: na Home, as línguas com livros de texto ainda não lidos aparecem em **Preparar**. Preparar extrai o texto desses livros (o mesmo que `isogloss extract --lang CÓDIGO`); depois disso a língua aceita temas, com as mesmas garantias de livro e página. Livros escaneados entram pelo OCR do leitor. Em línguas de escrita latina, conferir a página não basta ("likes" está mesmo na página de uma gramática de alemão escrita em inglês). Por isso, um filtro local descarta exemplos cujas palavras são tão frequentes no texto latino dos livros de línguas de outra escrita (quase todo inglês) quanto nos livros da língua-alvo.
 
 10. Escuta: na página do tema, **Preparar escuta** transcreve com o Whisper local (faster-whisper, `large-v3-turbo` na GPU) as faixas ligadas às páginas dos exemplos (sem ligação, todas as faixas do livro) e procura cada forma nas palavras reconhecidas: primeiro nessas faixas, depois nas outras do livro e, por fim, nas gravações já transcritas de outros livros da língua. Cada fala, separada pelas pausas, é transcrita à parte, porque numa janela com narração em inglês e palavras árabes o Whisper pula o árabe. A comparação ignora vogais curtas e o artigo no árabe e é estrita em formas curtas: no árabe sem vogais, singular e plural fracto podem diferir por uma letra, e كتب tanto pode ser *kutub* quanto *kataba*. Onde a forma é achada, o exemplo ganha ▶ com o trecho da gravação, e a prática passa a ter **escuta**: ouvir o trecho e escrever a forma (vale a resposta que contém a forma, já que o trecho pode trazer uma palavra vizinha), com pista no primeiro erro. A escuta registra prática, mas não conta como evidência de domínio em temas com pares de formas ou traços (só transformar e classificar contam). O trecho é um indício: na correção aparece o que o reconhecimento ouviu, e **O trecho não tem essa forma** o descarta. As transcrições ficam no banco, valem para todos os temas e só são refeitas se o arquivo mudar. Também pela linha de comando:
    ```bash
-   uv run --directory server atlas listen 1      # id do tema; --force transcreve de novo
+   uv run --directory server isogloss listen 1      # id do tema; --force transcreve de novo
    ```
    O modelo (~1,6 GB) é baixado na primeira vez para `data/models`; cuBLAS e cuDNN vêm dos pacotes `nvidia-*` do servidor. Sem GPU, roda na CPU (`ATLAS_ASR_DEVICE`), bem mais devagar.
 
@@ -133,7 +133,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
 12. Perfil da língua (em **Suas línguas**, na Home, ou pelo nome da língua no tema e na Memória): seus objetivos e interesses (o tutor os lê nos balanços), o que retomar, os percursos, os temas com o estado de cada um, as competências observadas (análise, formas, escuta (com as linhas do ditado, veja o item 18), significado: quantas respostas, de primeira, com pista, a rever; leitura e escrita: quantas respostas abertas, em quantas leituras; fala: formas ditas e linhas lidas em voz alta, veja o item 15; sem nível geral), o histórico de sessões de todos os temas e os livros de onde vêm os exemplos.
 
-13. Percursos (aprendizagem progressiva): em **Percursos**, escolha a língua e um livro de curso para seguir lição por lição. Entram os livros cujas lições o Atlas acha pelo sumário ou pelos cabeçalhos ("Lesson 3", "Leksjon 3"), com pelo menos 3 lições de 3 páginas ou mais. **Preparar a lição** é uma tarefa da fila e exige um modelo real. O modelo copia das páginas da lição os textos de leitura e os diálogos, linha a linha, e o vocabulário; o código confere tudo:
+13. Percursos (aprendizagem progressiva): em **Percursos**, escolha a língua e um livro de curso para seguir lição por lição. Entram os livros cujas lições o Isogloss acha pelo sumário ou pelos cabeçalhos ("Lesson 3", "Leksjon 3"), com pelo menos 3 lições de 3 páginas ou mais. **Preparar a lição** é uma tarefa da fila e exige um modelo real. O modelo copia das páginas da lição os textos de leitura e os diálogos, linha a linha, e o vocabulário; o código confere tudo:
 
    | Regra | O que fica de fora |
    | --- | --- |
@@ -203,7 +203,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
    O exemplo posto de lado fica oculto, com o motivo, e não entra na investigação, na prática nem na revisão. As contagens do tema (exemplos, livros, trechos da descoberta) e as páginas que o tutor consulta contam só os exemplos à vista: um livro cujos exemplos saíram todos deixa de aparecer nas fontes. Na página do tema, **Mostrar os exemplos postos de lado pela conferência** os lista, e **É do tema** devolve um deles: ele fica confirmado, e as conferências seguintes não mexem mais nele. **Buscar mais exemplos** confere de novo todos os exemplos. Num tema montado antes da conferência, **Conferir os exemplos** pede ao modelo o alcance (uma chamada) e confere tudo. Se a investigação usava um exemplo posto de lado e não há uma em andamento, ela é montada de novo. Também pela linha de comando:
    ```bash
-   uv run --directory server atlas topic check 1
+   uv run --directory server isogloss topic check 1
    ```
    No "Plural fracto" do árabe, a conferência pôs de lado 8 dos 54 exemplos: quatro singulares de um exercício, três plurais regulares de uma seção sobre o "sound plural" e um singular dado como base de outro exemplo. Nenhum plural fracto saiu. No "Plural fracto" montado só com o Language-DB-V1, as tabelas da Wikipédia trazem a classe ao lado de cada plural, e o termo antes da forma é o da linha anterior: a seção deixava passar os plurais regulares femininos, e a marca pôs de lado os quatro, sem tirar nenhum plural fracto. No mesmo tema, a busca pelo significado trouxe uma página de verbos sem a palavra "plural", e o nome pôs de lado os nove verbos que vieram dela. Num tema novo de "plural regular e dual", saíram 12 plurais fractos, oito deles rotulados pelo modelo como "plural regular", e nenhum dual ou plural regular. No tema de verbo em segunda posição montado só com o Language-DB-V1, **Adiante** pôs de lado os oito compostos do fim de uma seção da Wikipédia, e **Palavra só**, os nove verbos tirados de frases do Tatoeba. Nos temas montados com livros, **Palavra só** pôs de lado seis palavras num tema de ordem das palavras do alemão, e **Adiante**, nenhum exemplo. Nenhum exemplo do árabe ou do russo saiu. Uma página que nomeia alguma coisa pode abrir uma seção nova antes do primeiro termo, com um título que não usa os termos; por isso, o fim da página anterior só diz a seção do exemplo numa página que não nomeia nada. A conferência não acha tudo: um plural regular solto numa lista de exercícios de plural fracto continua lá, assim como plurais fractos que o modelo chamou de regulares numa página que não diz "broken plural". Para isso continua valendo o **Remover**.
 
@@ -229,7 +229,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
    Enter confere. Uma linha certa leva à seguinte; uma errada fica selecionada para tentar de novo. A última tentativa de cada linha fica na sessão e aparece no balanço. O ditado conta como prática com auxílio, nunca como domínio, e no perfil entra na **Escuta**. Também pela linha de comando:
    ```bash
-   uv run --directory server atlas lesson-audio 4    # id do tema da lição
+   uv run --directory server isogloss lesson-audio 4    # id do tema da lição
    ```
    Num curso de norueguês, a lição 1 ficou com 2 dos 3 textos (a leitura, 7 de 7 linhas, e o diálogo, 8 de 8). O terceiro é um exercício que repete o diálogo. Na lição 2 ficou com 1 dos 3 textos (6 de 6 linhas). A leitura e o outro diálogo dela não estão nas gravações do curso. Nenhuma linha foi posta num trecho errado.
 
@@ -248,7 +248,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
    **Investigar este ponto** transforma um ponto de gramática num tema de exploração: o tema é montado a partir dos livros, com o título da seção como termo de busca, e a lição continua apontando para ele. Se já existe um tema sobre o ponto, a conferência liga os dois, sem montar outro. O tema é achado pelo nome, pelo termo do livro ou pelo significado (veja o item 20). Um tema montado depois da conferência é procurado de novo quando você pede para investigar o ponto. A página do tema diz de que lição ele veio ("Ponto da Lição 1, do percurso …"), e a Home sugere investigar o primeiro ponto de gramática ainda não investigado da última lição lida. Também pela linha de comando:
    ```bash
-   uv run --directory server atlas lesson-points 4    # id do tema da lição
+   uv run --directory server isogloss lesson-points 4    # id do tema da lição
    ```
    No mesmo curso, a lição 1 ficou com 6 pontos (4 de gramática e 2 de uso) dos 8 propostos, e a lição 2 com 7. Nas tentativas, ficaram de fora, por exemplo, "hun er" (o PDF tem "him er") e um comentário em inglês tomado por exemplo. Na lição 2, o título "How to negate simple sentences" só está no sumário da lição; o ponto ficou na página em que estão os exemplos de negação.
 
@@ -267,32 +267,32 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
    Medido em 34 fenômenos do norueguês e do árabe, pedidos em português: com a busca híbrida, todos os pedidos acham alguma página da seção certa das gramáticas, contra 28 de 34 só com a exata. Os números estão em [experiments/busca-semantica.md](experiments/busca-semantica.md).
    ```bash
    ollama pull bge-m3
-   uv run --directory server atlas vectors index nor ara                     # ou deixe a fila fazer
-   uv run --directory server atlas vectors search ara "plural fracto"        # --mode exact | semantic | hybrid
-   uv run --directory server atlas vectors eval nor ara --out relatorio.json
+   uv run --directory server isogloss vectors index nor ara                     # ou deixe a fila fazer
+   uv run --directory server isogloss vectors search ara "plural fracto"        # --mode exact | semantic | hybrid
+   uv run --directory server isogloss vectors eval nor ara --out relatorio.json
    ```
 
-21. Três línguas: a interface sai em inglês, português ou espanhol (inglês por padrão; quem já usava o Atlas continua em português). A escolha (**Língua da interface**, em **Configurações**) fica guardada no servidor e vale também para as mensagens dele: erros, nomes das tarefas da fila e os porquês das propostas da Home. Plurais, números e datas seguem a língua (`Intl`).
+21. Três línguas: a interface sai em inglês, português ou espanhol (inglês por padrão; quem já usava o Isogloss continua em português). A escolha (**Língua da interface**, em **Configurações**) fica guardada no servidor e vale também para as mensagens dele: erros, nomes das tarefas da fila e os porquês das propostas da Home. Plurais, números e datas seguem a língua (`Intl`).
    - **A língua de apoio** (**Língua do tutor**, em **Configurações**) é a língua em que o tutor explica, pergunta e traduz: as traduções das linhas, os significados do vocabulário, as glosas, os nomes e os resumos dos temas, dos pontos de lição e dos percursos de tema, os enunciados e os balanços. Sem escolha própria, é a da interface. Os prompts continuam escritos em português e recebem a língua de apoio como parâmetro.
    - **O que já foi feito** fica guardado na língua em que foi feito. Trocar a língua de apoio põe na fila a tarefa "a tradução para a língua de apoio", que traduz o que falta com o modelo, em lotes, e guarda a tradução ao lado do original: voltar à língua anterior não custa nada, e nada é perdido. Até a tarefa terminar (ou sem modelo real), aparece o original. Montar um tema de novo, ou planejar de novo um percurso de tema, o faz na língua de apoio atual.
-   - **Fica como está:** o que vem dos livros (títulos, cabeçalhos, os textos e as formas da língua estudada), as suas respostas e as falas do tutor numa investigação em andamento. Os nomes das lições ("Lição 3 · …") e os enunciados da leitura são do Atlas e aparecem na língua da interface.
+   - **Fica como está:** o que vem dos livros (títulos, cabeçalhos, os textos e as formas da língua estudada), as suas respostas e as falas do tutor numa investigação em andamento. Os nomes das lições ("Lição 3 · …") e os enunciados da leitura são do Isogloss e aparecem na língua da interface.
    - Para conferir a interface, `npm run i18n` (em `atlas-linguistico-pessoal`) aponta frases fora dos catálogos e catálogos incompletos; os testes do servidor fazem o mesmo com os catálogos dele (`server/atlas/locales`).
 
 22. Language-DB-V1: uma coleção pública, montada só com fontes abertas, ao lado da biblioteca pessoal (`server/atlas/ldb`). Nada dela vem da biblioteca pessoal: é o conteúdo que pode aparecer no produto público, em demos e em capturas de tela.
    - **As fontes**, cada uma com a licença conferida: 12 artigos de gramática da Wikipédia em inglês, cada um numa revisão fixa (CC BY-SA 4.0), que fazem o papel das explicações; as frases do Tatoeba em norueguês bokmål e árabe, com a tradução em inglês, português e espanhol quando há (CC BY 2.0 FR); e as frases analisadas do Universal Dependencies r2.19: o norueguês bokmål NDT (CC BY-SA 4.0) e o árabe PUD (CC BY-SA 3.0), que tem as mesmas mil frases em inglês, português e espanhol. Ficam de fora, por ora: o PADT árabe (CC BY-NC-SA, não comercial), o Common Voice (o download exige aceitar termos com uma conta), o Wiktionary, o Språkbanken e as gramáticas em domínio público.
-   - **Reproduzível:** `atlas ldb fetch` baixa os arquivos (uns 70 MB) para `data/ldb/raw`, fora do git, e confere cada um com a soma SHA-256 fixada em `server/atlas/ldb/lock.json`, que é versionado. Um arquivo que mudou na fonte (o Tatoeba refaz os exports toda semana) é recusado até ser conferido e fixado de novo com `--repin`. `atlas ldb build` monta as fontes no banco em segundos; `atlas ldb status` resume.
+   - **Reproduzível:** `isogloss ldb fetch` baixa os arquivos (uns 70 MB) para `data/ldb/raw`, fora do git, e confere cada um com a soma SHA-256 fixada em `server/atlas/ldb/lock.json`, que é versionado. Um arquivo que mudou na fonte (o Tatoeba refaz os exports toda semana) é recusado até ser conferido e fixado de novo com `--repin`. `isogloss ldb build` monta as fontes no banco em segundos; `isogloss ldb status` resume.
      ```bash
-     uv run --directory server atlas ldb fetch      # ou só algumas: atlas ldb fetch wikipedia tatoeba
-     uv run --directory server atlas ldb build
-     uv run --directory server atlas ldb status
+     uv run --directory server isogloss ldb fetch      # ou só algumas: isogloss ldb fetch wikipedia tatoeba
+     uv run --directory server isogloss ldb build
+     uv run --directory server isogloss ldb status
      ```
    - **No banco:** cada documento vira um material da coleção Language-DB-V1 (`origin = 'ldb'`; a varredura da biblioteca não o toca), com páginas como as dos livros, de até ~2500 caracteres (nos artigos, uma página nova a cada seção), e os **itens**: cada frase, ou cada página de artigo, com a fonte, o número, o autor, a licença e o endereço.
    - **Nos temas:** as explicações são achadas nos artigos (e nos livros, se houver) pelos termos de busca do tema, como sempre; depois, uma rodada de uso busca as formas achadas nas frases do Tatoeba e dos treebanks (até 3 páginas), que trazem os exemplos em frases inteiras, com tradução. A conferência é a mesma dos livros: a forma tem de estar no texto da página. Cada exemplo guarda o item em que foi achado e o cita, por exemplo "Language-DB-V1 · Tatoeba nº 12345 · autor · CC BY 2.0 FR", com link para a frase. As frases não entram no índice de busca semântica (são achadas pela forma exata) nem contam como língua das explicações; os artigos entram nos dois.
    - **Na interface:** o leitor abre as páginas da coleção (sem página original nem OCR) com os créditos de cada item, e a **Biblioteca** tem, ao lado dos livros, o cartão **Language-DB-V1**, com a versão, a licença e a atribuição de cada fonte.
    - **Só com a coleção pública**, para demos e capturas de tela: um banco à parte, sem a biblioteca pessoal. Crie `data/ldb-demo/demo.env` com `ATLAS_DB_PATH=data/ldb-demo/atlas.db` e `ATLAS_LIBRARY_ROOT` apontando para uma pasta vazia, monte a coleção nele e suba a API com esse arquivo (é o que faz a configuração `atlas-api-demo` de `.claude/launch.json`):
      ```bash
-     uv run --directory server --env-file ../data/ldb-demo/demo.env atlas ldb build
-     uv run --directory server --env-file ../data/ldb-demo/demo.env atlas serve
+     uv run --directory server --env-file ../data/ldb-demo/demo.env isogloss ldb build
+     uv run --directory server --env-file ../data/ldb-demo/demo.env isogloss serve
      ```
 
 23. Interface (Marginalia): a direção escolhida no Claude Design ("sala de leitura" com a legenda de um levantamento linguístico), em claro e escuro, no celular e no computador. As regras que valem em todas as telas:
@@ -313,7 +313,7 @@ Tudo pode ser trocado depois em **Configurações**, que também reabre o assist
 
 Páginas sem texto, ou com a escrita da língua ilegível no PDF, podem ser transcritas pelo modelo de visão local (`ATLAS_OCR_MODEL`, padrão `qwen2.5vl:7b` no Ollama), no leitor ou em lote:
 ```bash
-uv run --directory server atlas ocr 30 --pages 140-160
+uv run --directory server isogloss ocr 30 --pages 140-160
 ```
 
 Testes do servidor:
@@ -339,7 +339,7 @@ Cada tela tem endereço próprio, então recarregar, voltar e abrir em outra aba
 | Mídia disponível | Áudio/vídeo/imagens completos |
 | Baixando | Arquivo ainda com trechos zerados (download parcial) |
 
-Para corrigir a classificação de uma coleção, acrescente uma regra em `data/rules.toml` (o modelo, com a explicação de cada campo, é `server/atlas/catalog/rules.example.toml`; outro arquivo em `ATLAS_RULES_FILE`) e rode `atlas scan` de novo (as identidades dos materiais são estáveis entre varreduras). O arquivo é desta máquina e fica fora do git, porque descreve as pastas da sua biblioteca.
+Para corrigir a classificação de uma coleção, acrescente uma regra em `data/rules.toml` (o modelo, com a explicação de cada campo, é `server/atlas/catalog/rules.example.toml`; outro arquivo em `ATLAS_RULES_FILE`) e rode `isogloss scan` de novo (as identidades dos materiais são estáveis entre varreduras). O arquivo é desta máquina e fica fora do git, porque descreve as pastas da sua biblioteca.
 
 ## Tutor de IA
 

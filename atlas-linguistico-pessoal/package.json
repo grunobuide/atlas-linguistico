@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Interface of Atlas Linguístico: self-directed language learning for linguists, with an evidence-based memory and a pluggable AI tutor.",
+  "description": "Interface of Isogloss: self-directed language learning for linguists, with an evidence-based memory and a pluggable AI tutor.",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "vite",

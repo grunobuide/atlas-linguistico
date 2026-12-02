@@ -59,7 +59,7 @@ async function onError() {
     const data = await res.json().catch(() => null);
     if (data?.detail) msg = data.detail;
   } catch {
-    msg = t('The Atlas server is unavailable.');
+    msg = t('The Isogloss server is unavailable.');
   }
   const meta = bar.querySelector('[data-pl="meta"]');
   meta.textContent = msg;

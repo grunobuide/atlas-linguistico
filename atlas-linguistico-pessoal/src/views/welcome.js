@@ -92,7 +92,7 @@ function render() {
       <span class="flex-1"></span>
       ${w.step === 4 ? `<button type="button" class="btn quiet" data-act="skip">${escapeHtml(t('Skip'))}</button>` : ''}
       <button type="button" class="btn primary" data-act="next" ${w.busy || (w.step === 2 && !w.chosen.size) ? 'disabled' : ''}>${escapeHtml(
-        last ? t('Start using Atlas') : t('Continue')
+        last ? t('Start using Isogloss') : t('Continue')
       )}${ICON.arrow}</button>
     </div>
   </div>`;
@@ -103,7 +103,7 @@ const head = (title, text) =>
 
 function stepLang() {
   return `${head(
-    t('Welcome to Atlas'),
+    t('Welcome to Isogloss'),
     escapeHtml(
       t(
         'Learn languages the way a linguist does: from examples in real texts, each one checked against its source, with a tutor that proposes and a memory built from what you show you can do. Five short steps; everything can be changed later in Settings.'
@@ -262,7 +262,7 @@ function stepLibrary() {
     t('Do you have books of your own?'),
     escapeHtml(
       t(
-        'Optional. Point Atlas to a folder of PDFs and course materials on this computer. They stay here: Atlas reads them locally, never uploads them, and keeps them apart from the open collection.'
+        'Optional. Point Isogloss to a folder of PDFs and course materials on this computer. They stay here: Isogloss reads them locally, never uploads them, and keeps them apart from the open collection.'
       )
     )
   )}
@@ -302,7 +302,7 @@ function stepLdb() {
     status = `<div class="mt-6" aria-live="polite"><p class="small ink2 mb-2">${escapeHtml(
       job.total ? `${stage}… ${job.done}/${job.total}` : `${stage}…`
     )}</p><div class="bar"><i style="width:${pct}%"></i></div>
-    <p class="small muted mt-2">${escapeHtml(t('You can start using Atlas now; this keeps going in the background.'))}</p></div>`;
+    <p class="small muted mt-2">${escapeHtml(t('You can start using Isogloss now; this keeps going in the background.'))}</p></div>`;
   } else if (d.built) {
     status = `<div class="alert ok mt-6" role="status">${escapeHtml(
       tn('Ready: {n} item from the open sources.', 'Ready: {n} items from the open sources.', items)

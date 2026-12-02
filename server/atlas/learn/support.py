@@ -14,7 +14,7 @@ tradução} em `support_texts`, aplicado na leitura (localize_*, title); para as
 nova na língua. Enquanto a tradução não existe, vale o original. Montar um tema (ou planejar um
 percurso) de novo o traz para a língua de apoio atual (adopt).
 
-O nome de uma lição ("Lição 3 · …") e o pedido dela são do Atlas, não do tutor: refeitos na
+O nome de uma lição ("Lição 3 · …") e o pedido dela são do Isogloss, não do tutor: refeitos na
 língua da interface a cada leitura.
 """
 

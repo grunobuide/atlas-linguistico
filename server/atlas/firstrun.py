@@ -63,7 +63,7 @@ def finish(conn: sqlite3.Connection) -> None:
 
 
 def catalog_languages() -> list[dict]:
-    """Todas as línguas que o Atlas conhece, as da coleção aberta primeiro."""
+    """Todas as línguas que o Isogloss conhece, as da coleção aberta primeiro."""
     ldb = sources.languages()
     out = [
         {"code": code, "name": lang_name(info, code), "endonym": info.get("endonym"), "dir": info.get("dir", "ltr"),

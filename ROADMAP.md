@@ -1,6 +1,6 @@
 # Roadmap
 
-O Atlas Linguístico funciona como MVP pessoal: temas de exploração conferidos nos livros, percursos por lições, escuta, fala, ditado, memória por evidências e balanço das sessões e pontos das lições (Fases 0 a 14). A próxima etapa é **mostrar o produto para outras pessoas e divulgá-lo**. Este documento registra as decisões e as fases aprovadas para isso.
+O Isogloss funciona como MVP pessoal: temas de exploração conferidos nos livros, percursos por lições, escuta, fala, ditado, memória por evidências e balanço das sessões e pontos das lições (Fases 0 a 14). A próxima etapa é **mostrar o produto para outras pessoas e divulgá-lo**. Este documento registra as decisões e as fases aprovadas para isso.
 
 ## Decisões
 
@@ -9,6 +9,7 @@ O Atlas Linguístico funciona como MVP pessoal: temas de exploração conferidos
 | Língua da interface | Inglês por padrão, com português e espanhol. A língua em que o tutor explica e traduz (língua de apoio) segue a da interface, e pode ser trocada à parte. |
 | Conteúdo | A biblioteca pessoal de cada um é só para uso pessoal: o conteúdo dela nunca entra no produto público, em demos, vídeos ou capturas de tela. O produto público traz o **Language-DB-V1**, uma coleção montada só com fontes abertas, com licença e atribuição por item. Cada pessoa pode conectar a própria biblioteca, que fica só na máquina dela, como hoje. |
 | Busca | Busca vetorial local (embeddings) para achar o conteúdo pelo significado. A conferência continua exata, sobre o texto: o modelo propõe, o código confere, e cada exemplo continua com a fonte e o lugar de onde veio. |
+| Nome | **Isogloss** (até o lançamento, Atlas Linguístico): a linha que um atlas linguístico desenha onde um traço da língua muda. O nome se diz igual em inglês, português e espanhol, e não disputa a busca com outro app de línguas. O comando é `isogloss` (o `atlas` continua valendo); os nomes internos ficam: o pacote `atlas`, as variáveis `ATLAS_*`, o banco `data/atlas.db` e a pasta `atlas-linguistico-pessoal/`. |
 | Distribuição | Primeiro local e de código aberto: tudo roda no computador da pessoa. Um demo hospedado pode vir depois, só com o Language-DB-V1. |
 | Design | Nova interface explorada no Claude Design, a partir do prompt em [docs/design/claude-design-prompt.md](docs/design/claude-design-prompt.md). |
 | Árvore de habilidades | Entra mais adiante, como um mapa de conhecimento: fenômenos e habilidades ligados por pré-requisitos, com o estado de cada um vindo das evidências da memória. Sem bloqueios, pontos ou níveis: todo nó fica aberto, e o estudante começa por onde quiser. O design dela já entra na proposta da Fase 18. |
@@ -25,7 +26,7 @@ Os princípios do briefing ([docs/design/briefing-inicial.md](docs/design/briefi
 | 17 | Busca semântica | concluída |
 | 18 | Nova interface | concluída |
 | 19 | Instalação e primeiro uso | concluída |
-| 20 | Lançamento | em andamento: repositório publicado (github.com/grunobuide/atlas-linguistico), com a página e as Discussions; faltam o vídeo e a divulgação |
+| 20 | Lançamento | em andamento: repositório publicado (github.com/grunobuide/isogloss), com a página e as Discussions; faltam o vídeo e a divulgação |
 | 21 | Mapa de conhecimento | concluída |
 
 A Fase 17 é independente da 15 e da 16 e pode ser antecipada como experimento, logo depois da 14: medir a busca vetorial nas páginas da biblioteca pessoal (uso pessoal) antes de montar o Language-DB-V1 sobre ela.
@@ -55,7 +56,7 @@ As candidatas para as línguas piloto (árabe e norueguês), com a licença conf
 | Gramáticas em domínio público | explicações e paradigmas (por exemplo, a gramática árabe de Wright) | domínio público | a seguir |
 
 - Modelo de dados: uma fonte genérica (coleção, item, licença, atribuição, endereço) ao lado dos livros. A citação passa a ser, por exemplo, "Language-DB-V1 · Tatoeba nº 12345 · autor · CC BY 2.0 FR". Feito: os materiais da coleção (`origin = 'ldb'`), os itens com o trecho de cada um na página e o exemplo ligado ao item em que foi achado.
-- Ingestão reproduzível: scripts que baixam versões fixas de cada fonte, com somas de verificação. O Language-DB-V1 não contém nada da biblioteca pessoal. Feito: `atlas ldb fetch | build | status`, com `server/atlas/ldb/lock.json`.
+- Ingestão reproduzível: scripts que baixam versões fixas de cada fonte, com somas de verificação. O Language-DB-V1 não contém nada da biblioteca pessoal. Feito: `isogloss ldb fetch | build | status`, com `server/atlas/ldb/lock.json`.
 - Temas montados a partir do Language-DB-V1, com a mesma conferência dos livros. Feito: as explicações nos artigos e, depois, uma rodada de uso nas frases.
 - Questão em aberto: percursos progressivos sem livro de curso (textos graduados a partir de fontes abertas).
 
@@ -76,7 +77,7 @@ A direção Marginalia do Claude Design (a sala de leitura, refinada, com a lege
 
 ### 19. Instalação e primeiro uso (concluída)
 
-Um comando, `uv run --directory server atlas start`: o uv instala o Python e as dependências, e o servidor entrega a API e as telas no mesmo endereço (sem Node.js, sem etapa de build) e abre o navegador. Escolhemos o uv em vez do Docker Compose: roda igual no Windows, no macOS e no Linux, enxerga o Ollama e a placa de vídeo da máquina sem configuração e guarda os dados em `data/`, à vista. As bibliotecas da NVIDIA viraram opcionais (`--extra gpu`): sem elas, a fala roda na CPU. O servidor só atende pedidos endereçados a `localhost`.
+Um comando, `uv run --directory server isogloss start`: o uv instala o Python e as dependências, e o servidor entrega a API e as telas no mesmo endereço (sem Node.js, sem etapa de build) e abre o navegador. Escolhemos o uv em vez do Docker Compose: roda igual no Windows, no macOS e no Linux, enxerga o Ollama e a placa de vídeo da máquina sem configuração e guarda os dados em `data/`, à vista. As bibliotecas da NVIDIA viraram opcionais (`--extra gpu`): sem elas, a fala roda na CPU. O servidor só atende pedidos endereçados a `localhost`.
 
 O assistente da primeira vez tem cinco passos: a língua da interface, as línguas para estudar, o tutor (o Ollama, que ele procura e testa, ou uma chave, gravada em `server/.env`), a pasta dos livros (opcional, catalogada e extraída em segundo plano) e o Language-DB-V1, baixado e montado na primeira vez. Descrito no [guia](docs/guia.md), em "Instalar e abrir".
 
@@ -85,7 +86,7 @@ O assistente da primeira vez tem cinco passos: a língua da interface, as língu
 - Revisar o repositório antes de abri-lo: nada da biblioteca pessoal no histórico, nos testes, nos READMEs ou nas capturas. Feito nos arquivos: as regras do catálogo, que descreviam as pastas da biblioteca pessoal, saíram do repositório para `data/rules.toml` (de cada máquina, fora do git; `ATLAS_RULES_FILE`), com o modelo em `server/atlas/catalog/rules.example.toml`; os testes usam coleções e livros inventados (`server/tests/rules.toml`); o guia em português (`docs/guia.md`) e os comentários não citam livros nem pastas. O histórico também: a versão pública começa num histórico novo, com um único commit a partir da árvore revisada, e com o endereço `noreply` do GitHub como e-mail do autor.
 - Escolher a licença do código. Feito: AGPL-3.0 ou posterior, a mesma do PyMuPDF (`LICENSE`, `pyproject.toml` e `package.json`).
 - README e documentação em inglês; uma página de apresentação. Feito: `README.md`, `CONTRIBUTING.md` e `docs/index.html` (para o GitHub Pages, a partir de `docs/`), com capturas em `docs/img` feitas num banco só com o Language-DB-V1.
-- Publicar. Feito em 30/11/2026: o repositório público [github.com/grunobuide/atlas-linguistico](https://github.com/grunobuide/atlas-linguistico) recebeu só o ramo `main` (o histórico anterior fica só nesta máquina), com a página no GitHub Pages ([grunobuide.github.io/atlas-linguistico](https://grunobuide.github.io/atlas-linguistico/), servida de `docs/` sem Jekyll) e as Discussions abertas. Antes, as capturas foram refeitas (as antigas não tinham o Mapa e somavam nas fontes exemplos postos de lado) e o exemplo da página trocou *maktaba*, cujo plural comum é o regular *maktabāt*, por *masjid* (*masājid*).
+- Publicar. Feito em 30/11/2026: o repositório público [github.com/grunobuide/isogloss](https://github.com/grunobuide/isogloss) recebeu só o ramo `main` (o histórico anterior fica só nesta máquina), com a página no GitHub Pages ([grunobuide.github.io/isogloss](https://grunobuide.github.io/isogloss/), servida de `docs/` sem Jekyll) e as Discussions abertas. Antes, as capturas foram refeitas (as antigas não tinham o Mapa e somavam nas fontes exemplos postos de lado) e o exemplo da página trocou *maktaba*, cujo plural comum é o regular *maktabāt*, por *masjid* (*masājid*).
 - Um vídeo de 2 a 3 minutos com uma sessão real, só com conteúdo do Language-DB-V1. O roteiro está em `docs/launch/video.md`.
 - Um canal para receber retorno: os modelos de issue em `.github/ISSUE_TEMPLATE` (erro e relato de estudo) e as Discussions do GitHub. Onde mostrar: comunidades de poliglotas e linguistas, r/languagelearning, Show HN; rascunhos em `docs/launch/posts.md`.
 - Visto na preparação: um tema montado pelo modelo local de 9B só com o Language-DB-V1 ("Plural fracto") trouxe plurais regulares femininos rotulados como fractos, e a conferência dos vizinhos não os pôs de lado: na tabela da Wikipédia, a classe vem depois da forma ("maktabāt | (8) sound feminine plural"), e a seção só olhava o termo antes dela. A conferência agora lê também essa marca, na célula seguinte ou entre parênteses (guia, item 17): no tema do Language-DB-V1 saíram os quatro plurais regulares, e nos temas montados com livros nada mudou. Ainda passa um singular que a página só marca com a classe ("ʼadnā | (6) invariable -ā"), sem um termo do tema ou de um vizinho. A tradução para a língua de apoio agora percebe quando o modelo devolve os textos sem traduzir: pede de novo uma vez e, se vier igual, deixa o tema para a próxima vez.

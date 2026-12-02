@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Atlas Linguístico</title>
+  <title>Isogloss</title>
   <meta name="description" content="Learn languages the way a linguist does: a local, open-source study environment where a Socratic AI tutor proposes and every example is checked against its source." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -164,7 +164,7 @@
           <rect x="1" y="1" width="24" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
           <path d="M7 19 L13 6 L19 19 M9.5 14 H16.5" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
-        Atlas Linguístico
+        Isogloss
       </a>
       <nav aria-label="Sections">
         <a href="#how">How it works</a>
@@ -180,9 +180,9 @@
       <div>
         <p class="eyebrow">Open source · runs on your computer</p>
         <h1>Learn languages the way a linguist does.</h1>
-        <p class="lede">Investigate a phenomenon from examples in real texts, with an AI tutor that asks before it tells. The tutor proposes. Atlas checks every example word for word against the page it came from and shows you the source.</p>
+        <p class="lede">Investigate a phenomenon from examples in real texts, with an AI tutor that asks before it tells. The tutor proposes. Isogloss checks every example word for word against the page it came from and shows you the source.</p>
         <div class="actions">
-          <a class="btn primary repo" href="https://github.com">Get Atlas on GitHub</a>
+          <a class="btn primary repo" href="https://github.com">Get Isogloss on GitHub</a>
           <a class="btn quiet" href="#install">Install in one command</a>
         </div>
       </div>
@@ -231,7 +231,7 @@
       <div class="wrap">
         <p class="eyebrow">Principles</p>
         <h2>A tutor that proposes and code that checks.</h2>
-        <p class="sub">Language models are good at explaining and bad at remembering where a sentence came from. So in Atlas, the model never has the last word on the data.</p>
+        <p class="sub">Language models are good at explaining and bad at remembering where a sentence came from. So in Isogloss, the model never has the last word on the data.</p>
         <div class="grid3">
           <div>
             <h3>Every example has a source</h3>
@@ -243,7 +243,7 @@
           </div>
           <div>
             <h3>Your books stay here</h3>
-            <p>Point Atlas at your own PDFs, EPUBs and course audio. They are catalogued, read, transcribed and linked to their recordings on your computer. Nothing is uploaded, and the tutor can run locally with Ollama.</p>
+            <p>Point Isogloss at your own PDFs, EPUBs and course audio. They are catalogued, read, transcribed and linked to their recordings on your computer. Nothing is uploaded, and the tutor can run locally with Ollama.</p>
           </div>
         </div>
 
@@ -262,7 +262,7 @@
           <li>
             <span class="n">01</span>
             <h3>Say what you have time for</h3>
-            <p>Atlas proposes what to do next, says how long it takes and why, without calling a model.</p>
+            <p>Isogloss proposes what to do next, says how long it takes and why, without calling a model.</p>
             <p class="sentence">I have <em>10 min</em> for <em>Arabic</em> and I want to <em>explore</em>.</p>
           </li>
           <li>
@@ -293,7 +293,7 @@
       <div class="wrap">
         <p class="eyebrow">Language-DB-V1</p>
         <h2>An open collection to start with.</h2>
-        <p class="sub">Atlas works without any books of your own. Language-DB-V1 is downloaded once (about 70 MB), checked against pinned checksums and built on your computer. Arabic and Norwegian are the first languages. Every item keeps its licence and attribution.</p>
+        <p class="sub">Isogloss works without any books of your own. Language-DB-V1 is downloaded once (about 70 MB), checked against pinned checksums and built on your computer. Arabic and Norwegian are the first languages. Every item keeps its licence and attribution.</p>
         <div class="table-scroll">
           <table>
             <thead><tr><th>Source</th><th>What it brings</th><th>Licence</th></tr></thead>
@@ -312,8 +312,8 @@
         <p class="eyebrow">Install</p>
         <h2>One command, then five short questions.</h2>
         <p class="sub">You need <a href="https://git-scm.com">git</a> and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>. uv installs Python by itself. You do not need Node.js or a graphics card.</p>
-        <pre><code><span class="repo-clone">git clone https://github.com/… atlas</span> &amp;&amp; cd atlas
-uv run --directory server atlas start   <span class="c"># opens http://127.0.0.1:8000</span></code></pre>
+        <pre><code><span class="repo-clone">git clone https://github.com/… isogloss</span> &amp;&amp; cd isogloss
+uv run --directory server isogloss start   <span class="c"># opens http://127.0.0.1:8000</span></code></pre>
         <div class="notes">
           <div><strong>A first-run assistant</strong>It asks for the interface language, the languages you study, the tutor, your books (optional), and builds the open collection.</div>
           <div><strong>Any tutor, or none</strong>Ollama on your computer (about 6 GB, works without a GPU), or an API key for Anthropic, Gemini or any OpenAI-compatible server. Keys stay on the server.</div>
@@ -325,7 +325,7 @@ uv run --directory server atlas start   <span class="c"># opens http://127.0.0.1
 
   <footer>
     <div class="wrap">
-      <span>Atlas Linguístico is free software under the GNU AGPL v3.0 or later.</span>
+      <span>An isogloss is the line a linguistic atlas draws where a feature of a language changes. Isogloss is free software under the GNU AGPL v3.0 or later.</span>
       <span><a class="repo-issues" href="https://github.com">Feedback and issues</a></span>
     </div>
   </footer>
@@ -339,7 +339,7 @@ uv run --directory server atlas start   <span class="c"># opens http://127.0.0.1
       var url = 'https://github.com/' + m[1] + '/' + repo;
       document.querySelectorAll('a.repo').forEach(function (a) { a.href = url; });
       document.querySelectorAll('a.repo-issues').forEach(function (a) { a.href = url + '/issues'; });
-      document.querySelectorAll('.repo-clone').forEach(function (s) { s.textContent = 'git clone ' + url + ' atlas'; });
+      document.querySelectorAll('.repo-clone').forEach(function (s) { s.textContent = 'git clone ' + url + ' isogloss'; });
     })();
   </script>
 </body>

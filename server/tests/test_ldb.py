@@ -223,7 +223,7 @@ def test_fetch_pins_keeps_and_refuses_changes(raw, tmp_path):
 def test_lock_file_pins_every_source_file():
     """O lock.json versionado fixa a soma de cada arquivo de cada fonte (a montagem é reproduzível)."""
     if not fetch.LOCK.is_file():
-        pytest.skip("lock.json ainda não foi gerado (atlas ldb fetch)")
+        pytest.skip("lock.json ainda não foi gerado (isogloss ldb fetch)")
     pins = fetch.load_lock()["files"]
     for s in SOURCES.values():
         for f in s.files:

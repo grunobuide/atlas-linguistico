@@ -1,8 +1,8 @@
 # Catalogue rules: an example.
 #
-# Atlas reads the rules of this computer from data/rules.toml (or from the file named in
+# Isogloss reads the rules of this computer from data/rules.toml (or from the file named in
 # ATLAS_RULES_FILE). That file is yours and is never versioned: it describes the folders of
-# your own library. Copy this one to data/rules.toml to start, then run `atlas scan` again
+# your own library. Copy this one to data/rules.toml to start, then run `isogloss scan` again
 # (material identities are stable across scans).
 #
 # Without any rule, the language of a book comes from the first language name in its path

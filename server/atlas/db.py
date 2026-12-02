@@ -498,7 +498,7 @@ MIGRATIONS: list[str] = [
     """,
     # 16: três línguas (Fase 15, learn/support.py): o que o tutor escreveu fica marcado com a língua
     #     de apoio em que foi feito (até aqui, sempre português, que continua sendo a interface de
-    #     quem já usava o Atlas); as traduções para as outras línguas ficam em support_texts, e as
+    #     quem já usava o Isogloss); as traduções para as outras línguas ficam em support_texts, e as
     #     glosas passam a ser por língua
     """
     INSERT OR IGNORE INTO settings (key, value) SELECT 'ui_lang', 'pt' WHERE EXISTS (SELECT 1 FROM topics);
