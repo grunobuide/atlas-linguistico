@@ -436,16 +436,26 @@ def cmd_start(args: argparse.Namespace) -> None:
 
     import uvicorn
 
+    from .config import PROJECT_DIR
+    from .i18n import load_default, tr
+
+    s = get_settings()
+    if s.db_path.is_file():  # a língua da interface; numa instalação nova, o inglês
+        conn = connect(s.db_path)
+        try:
+            load_default(conn)
+        finally:
+            conn.close()
     url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '::') else args.host}:{args.port}/"
     if _answers(url):
-        print(f"O Isogloss já está aberto em {url}")
+        print(tr("O Isogloss já está aberto em {url}", url=url))
         if not args.no_browser:
             webbrowser.open(url)
         return
-    s = get_settings()
     s.db_path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"Isogloss em {url}  (Ctrl+C para sair)", flush=True)
-    print(f"  banco: {s.db_path}", flush=True)
+    db = s.db_path.relative_to(PROJECT_DIR) if s.db_path.is_relative_to(PROJECT_DIR) else s.db_path
+    print(tr("Isogloss em {url}  (Ctrl+C para sair)", url=url), flush=True)
+    print("  " + tr("banco: {path}", path=db), flush=True)
 
     def open_when_ready() -> None:
         for _ in range(120):

@@ -81,5 +81,7 @@ def build_user_prompt(req: TutorRequest, passages: list[dict] = (), corrections:
         "Dê um retorno socrático curto (2-4 frases) avaliando a hipótese"
         + (", citando a página que a sustenta ou contradiz, se houver." if passages else ".")
         + ("" if final else " Não entregue a análise completa.")
+        # repetido no fim: um modelo pequeno tende a responder na língua do prompt
+        + " Escreva o retorno em «apoio»."
     )
     return "\n".join(lines)

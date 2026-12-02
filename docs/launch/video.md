@@ -15,6 +15,23 @@ A video of 2 to 3 minutes showing one real session. It uses **only the open coll
 3. **Build the topic beforehand** (for example "broken plural" in Arabic) and look at its examples. If one is wrong, set it aside with the button, or build the topic again. Do not cut a bad example out in editing: the video should show what the app really does.
 4. Use a browser window at 1440 × 900 with no bookmarks bar and no other tabs, and record in the light theme. Hide notifications.
 
+## Recording it automatically
+
+[`record_video.py`](record_video.py) plays the shots below by itself in a headless Edge and records them frame by frame. It types and clicks at a human pace, and the tutor's answers come live from the model saved in the database. Waits for the tutor are sped up in the video, with a notice on screen. You need [ffmpeg](https://ffmpeg.org) and Edge.
+
+1. **Prepare `data/video/base.db` once.** Copy a database that has only the open collection, build the topic ("broken plural" in Arabic) and check its examples (step 3 above). The script never changes this file: each recording runs on a copy. If there is a `data/video/base-vectors.sqlite`, it is copied too.
+2. **Record:**
+   ```bash
+   uv run --no-project --with playwright python docs/launch/record_video.py
+   ```
+   In the closing, the script stops before correcting the tutor. It writes the items of the wrap-up to `closing.json` and waits for a `correction.json` next to it, for example `{"key": "introduced:1", "text": "…"}`. Read the wrap-up and correct something the tutor really got wrong. The wait is cut from the video. With `--no-correction`, the scene only shows the button.
+3. **Results** go to `data/video/out/<date-time>/`:
+   - `isogloss.mp4`, for narrating over it;
+   - `isogloss-captions.mp4`, with the narration as captions;
+   - `isogloss.srt`, the captions on their own.
+
+   Watch the video before publishing. A run with a wrong answer from the tutor is recorded again, not edited.
+
 ## Shots
 
 | Time | Screen | What happens | Narration (or caption) |

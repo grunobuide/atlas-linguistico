@@ -64,6 +64,25 @@ def _form(u: dict) -> dict:
     }
 
 
+def _attested(u: dict, units: dict[int, dict]) -> list[dict]:
+    """A forma da etapa e as outras que o tema traz para a mesma base: baḥr dá biḥār e buḥūr, e
+    prever qualquer uma delas é prever o que o livro diz."""
+    rel = u["related"] or {}
+    same = [
+        o for o in units.values()
+        if o["id"] != u["id"] and not o.get("hidden") and (o["related"] or {}).get("text") == rel.get("text")
+        and (o["related"] or {}).get("label") == rel.get("label")
+    ]  # fmt: skip
+    return [u, *same]
+
+
+def _check(answer: str, u: dict, units: dict[int, dict], lang: str) -> dict:
+    """Uma previsão conferida com o livro: a forma prevista, quando ele a traz, ou a da etapa."""
+    hit = next((o for o in _attested(u, units) if exercises.heard_matches(answer, o, lang)), None)
+    v = hit or u
+    return {"text": v["text"], "translit": _form(v)["translit"], "base": (u["related"] or {}).get("text") or "", "found": hit is not None}
+
+
 def _steps(disc: list[dict], units: dict[int, dict], lang: str, given: list[dict]) -> list[dict]:
     """As etapas respondidas, com o contexto que o estudante viu (da atividade da sessão)."""
     out = []
@@ -76,11 +95,7 @@ def _steps(disc: list[dict], units: dict[int, dict], lang: str, given: list[dict
         shown = [units[u] for u in st.get("unit_ids") or [] if u in units]
         # previsão (como na tela): o estudante viu as formas relacionadas e previu as do livro
         predict = st.get("kind") == "test" and shown and all((u["related"] or {}).get("text") for u in shown)
-        checked = (
-            [{"text": u["text"], "translit": _form(u)["translit"], "found": exercises.heard_matches(answer, u, lang)}
-             for u in shown]
-            if predict else None
-        )  # fmt: skip
+        checked = [_check(answer, u, units, lang) for u in shown] if predict else None
         out.append(
             {
                 "index": i,
@@ -121,7 +136,7 @@ def _validate(data: dict, steps: list[dict], saw_synthesis: bool) -> dict:
     for s in steps:
         for c in s.get("checked") or []:
             form = c["text"] + (f" ({c['translit']})" if c.get("translit") else "")
-            base = next((f["related"]["text"] for f in s["forms"] if f["text"] == c["text"] and f.get("related")), "")
+            base = c.get("base") or ""
             if c["found"]:
                 out["demonstrated"].append(
                     {"text": tr("Você previu {form} a partir de {base}, como no livro.", form=form, base=base)

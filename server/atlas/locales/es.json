@@ -315,5 +315,8 @@
  "Pasta não encontrada: {path}": "Carpeta no encontrada: {path}",
  "O endereço precisa começar com http:// ou https://": "La dirección debe empezar por http:// o https://",
  "O modelo respondeu em branco.": "El modelo respondió en blanco.",
- "a montagem do Language-DB-V1": "el montaje de Language-DB-V1"
+ "a montagem do Language-DB-V1": "el montaje de Language-DB-V1",
+ "O Isogloss já está aberto em {url}": "Isogloss ya está abierto en {url}",
+ "Isogloss em {url}  (Ctrl+C para sair)": "Isogloss en {url}  (Ctrl+C para salir)",
+ "banco: {path}": "base de datos: {path}"
 }

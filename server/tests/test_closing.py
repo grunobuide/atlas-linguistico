@@ -267,6 +267,28 @@ def test_predictions_checked_against_book(topic):
     assert "Previsões conferidas com o livro: Gizonak: certa (a forma está na resposta); Txakurrak: errada" in llm.calls[0]["user"]
 
 
+def test_a_prediction_may_be_another_form_the_book_gives(topic):
+    """baḥr tem dois plurais no livro, biḥār e buḥūr: prever o que a etapa não mostra também é
+    prever o que o livro diz. Um exemplo removido do tema não conta."""
+    conn, tid, u = topic
+    act = conn.execute("SELECT id, content FROM activities WHERE topic_id = ?", (tid,)).fetchone()
+    content = json.loads(act["content"])
+    content["steps"][1]["unit_ids"] = [u["Gizonak"]["id"], u["Txakurrak"]["id"]]
+    other = {"label": "absolutivo", "text": "katua", "translit": ""}
+    with conn:
+        conn.execute("UPDATE activities SET content = ? WHERE id = ?", (json.dumps(content), act["id"]))
+        conn.execute("UPDATE units SET related = ? WHERE id = ?", (json.dumps(other), u["Haurra"]["id"]))
+
+    s = _close(conn, tid, "d9", [{"step": 0, "answer": "x"}, {"step": 1, "answer": "gizonak, haurra"}], FakeJson(BALANCE))
+    assert [(c["text"], c["found"]) for c in s["steps"][1]["checked"]] == [("Gizonak", True), ("Haurra", True)]
+    assert {"text": "Você previu Haurra a partir de katua, como no livro.", "step": 1, "aided": False, "checked": True} in s["summary"]["demonstrated"]
+    assert not [d for d in s["summary"]["difficulties"] if d.get("checked")]
+
+    topics.set_unit_hidden(conn, tid, u["Haurra"]["id"], True)
+    s = _close(conn, tid, "d10", [{"step": 0, "answer": "x"}, {"step": 1, "answer": "gizonak, haurra"}], FakeJson(BALANCE))
+    assert [(c["text"], c["found"]) for c in s["steps"][1]["checked"]] == [("Gizonak", True), ("Txakurrak", False)]
+
+
 def test_corrections_return_to_tutor(topic):
     conn, tid, _ = topic
     _close(conn, tid, "d1", [{"step": 0, "answer": "hipótese"}], FakeJson(BALANCE))

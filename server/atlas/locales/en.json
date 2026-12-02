@@ -315,5 +315,8 @@
  "Pasta não encontrada: {path}": "Folder not found: {path}",
  "O endereço precisa começar com http:// ou https://": "The address must start with http:// or https://",
  "O modelo respondeu em branco.": "The model gave an empty answer.",
- "a montagem do Language-DB-V1": "building Language-DB-V1"
+ "a montagem do Language-DB-V1": "building Language-DB-V1",
+ "O Isogloss já está aberto em {url}": "Isogloss is already open at {url}",
+ "Isogloss em {url}  (Ctrl+C para sair)": "Isogloss at {url}  (Ctrl+C to quit)",
+ "banco: {path}": "database: {path}"
 }

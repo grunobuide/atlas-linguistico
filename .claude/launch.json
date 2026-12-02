@@ -26,6 +26,12 @@
       "port": 8010
     },
     {
+      "name": "isogloss-video",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "--directory", "server", "--env-file", "../data/video/video.env", "isogloss", "serve", "--port", "8020"],
+      "port": 8020
+    },
+    {
       "name": "docs-page",
       "runtimeExecutable": "server/.venv/Scripts/python",
       "runtimeArgs": ["-m", "http.server", "8030", "--bind", "127.0.0.1", "--directory", "docs"],

@@ -152,6 +152,15 @@ def test_prompts_ask_for_the_support_language():
     assert support.voice("em «apoio»", None) == "em português brasileiro"
 
 
+def test_the_tutor_feedback_ends_asking_for_the_support_language():
+    """O retorno do tutor na investigação: o pedido da língua vem também no fim, porque um modelo
+    pequeno tende a responder na língua do prompt (em português) mesmo com a regra no sistema."""
+    from atlas.ai.prompts import TutorRequest, build_user_prompt
+
+    user = build_user_prompt(TutorRequest(language="árabe", topic="Plural", userAnswer="x"))
+    assert support.voice(user, "en").splitlines()[-1].endswith("Escreva o retorno em inglês.")
+
+
 def test_lesson_names_follow_the_interface(conn):
     """O nome e o pedido de uma lição são do Isogloss, não do tutor: refeitos na língua da interface."""
     with i18n.using("en"):
